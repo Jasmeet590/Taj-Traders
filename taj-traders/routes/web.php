@@ -1,0 +1,79 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ShopController;
+use Illuminate\Support\Facades\Route;
+
+/* ---------------- Storefront (public) ---------------- */
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/products', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/products/{product}', [ShopController::class, 'show'])->name('shop.show');
+
+/* ---------------- Customer auth ---------------- */
+Route::middleware('guest:web')->group(function () {
+    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:6,1');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
+});
+
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:web')->name('logout');
+
+/* ---------------- Customer area (login required) ---------------- */
+Route::middleware(['auth:web', 'active'])->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/items/{item}', [CartController::class, 'remove'])->name('cart.remove');
+
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout', [CheckoutController::class, 'place'])->name('checkout.place');
+
+    Route::get('/account', [AccountController::class, 'dashboard'])->name('account.dashboard');
+    Route::get('/account/profile', [AccountController::class, 'editProfile'])->name('account.profile');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::get('/account/orders/{order:order_number}', [AccountController::class, 'showOrder'])->name('orders.show');
+    Route::post('/account/orders/{order:order_number}/cancel', [AccountController::class, 'cancelOrder'])->name('orders.cancel');
+    Route::get('/order-confirmation/{order:order_number}', [AccountController::class, 'confirmation'])->name('orders.confirmation');
+});
+
+/* ---------------- Admin panel (separate guard) ---------------- */
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('/login', [Admin\AuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [Admin\AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    });
+
+    Route::middleware('auth:admin')->group(function () {
+        Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', fn () => redirect()->route('admin.dashboard'));
+        Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('products', Admin\ProductController::class)->except('show');
+        Route::resource('categories', Admin\CategoryController::class)->except(['show', 'create']);
+
+        Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
+        Route::post('/orders/{order}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+
+        Route::get('/customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+        Route::patch('/customers/{customer}/toggle', [Admin\CustomerController::class, 'toggle'])->name('customers.toggle');
+
+        Route::get('/profile', [Admin\ProfileController::class, 'edit'])->name('profile');
+        Route::put('/profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [Admin\ProfileController::class, 'password'])->name('profile.password');
+    });
+});

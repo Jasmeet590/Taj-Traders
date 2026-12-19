@@ -1,0 +1,106 @@
+:root{
+  --taj-ink:#1b2347;      /* deep indigo */
+  --taj-ink-2:#2b3566;
+  --taj-gold:#e3a92e;     /* marigold */
+  --taj-gold-d:#b98410;
+  --taj-bg:#f7f7fb;
+  --taj-line:#e3e5ef;
+  --taj-text:#232842;
+  --taj-muted:#6b7090;
+  --bs-body-font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --bs-body-color:var(--taj-text);
+  --bs-body-bg:var(--taj-bg);
+  --bs-link-color:var(--taj-ink-2);
+  --bs-link-hover-color:var(--taj-gold-d);
+  --bs-border-color:var(--taj-line);
+}
+h1,h2,h3,h4,h5,.brand-word,.display-font{font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;letter-spacing:-.01em;color:var(--taj-ink)}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--taj-gold);outline-offset:2px}
+
+/* buttons */
+.btn-taj{--bs-btn-bg:var(--taj-ink);--bs-btn-border-color:var(--taj-ink);--bs-btn-color:#fff;--bs-btn-hover-bg:var(--taj-ink-2);--bs-btn-hover-border-color:var(--taj-ink-2);--bs-btn-hover-color:#fff;--bs-btn-active-bg:var(--taj-ink-2);--bs-btn-active-color:#fff;--bs-btn-disabled-bg:var(--taj-ink);--bs-btn-disabled-border-color:var(--taj-ink)}
+.btn-gold{--bs-btn-bg:var(--taj-gold);--bs-btn-border-color:var(--taj-gold);--bs-btn-color:#1b2347;--bs-btn-hover-bg:#f0b93f;--bs-btn-hover-border-color:#f0b93f;--bs-btn-hover-color:#1b2347;--bs-btn-active-bg:#f0b93f;--bs-btn-active-color:#1b2347;font-weight:600}
+.btn-outline-taj{--bs-btn-color:var(--taj-ink);--bs-btn-border-color:var(--taj-ink);--bs-btn-hover-bg:var(--taj-ink);--bs-btn-hover-border-color:var(--taj-ink);--bs-btn-hover-color:#fff}
+
+/* top strip + header */
+.topstrip{background:var(--taj-ink);color:#d6daee;font-size:.85rem}
+.topstrip a{color:#fff;text-decoration:none}
+.site-header{background:#fff;border-bottom:1px solid var(--taj-line)}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none}
+.brand img{height:42px;width:auto}
+.brand-word{font-size:1.45rem;font-weight:700;line-height:1;color:var(--taj-ink)}
+.brand-sub{display:block;font-family:'Figtree',sans-serif;font-size:.72rem;font-weight:500;color:var(--taj-muted);letter-spacing:.02em;margin-top:3px}
+.search-box .form-control{border-color:var(--taj-line);border-radius:999px 0 0 999px;padding-left:1.1rem}
+.search-box .btn{border-radius:0 999px 999px 0;padding-inline:1.2rem}
+.nav-link{color:var(--taj-text);font-weight:500}
+.nav-link:hover,.nav-link.active{color:var(--taj-gold-d)}
+.cart-badge{background:var(--taj-gold);color:var(--taj-ink);font-weight:700;font-size:.7rem}
+
+/* hero: the arch is Taj Traders' signature shape */
+.hero{background:var(--taj-ink);color:#fff;overflow:hidden;position:relative}
+.hero h1{color:#fff;font-weight:700;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;max-width:15ch}
+.hero p{color:#cdd2ea;max-width:46ch;font-size:1.08rem}
+.hero-arches{display:flex;gap:14px;justify-content:flex-end;align-items:flex-end}
+.hero-arches span{display:block;width:84px;border-radius:999px 999px 0 0;background:rgba(255,255,255,.07);border:2px solid rgba(227,169,46,.55);border-bottom:0}
+.hero-arches span:nth-child(1){height:150px}.hero-arches span:nth-child(2){height:230px;background:rgba(227,169,46,.16)}.hero-arches span:nth-child(3){height:180px}
+@media (max-width:991px){.hero-arches{display:none}}
+
+/* category tiles (arch-topped) */
+.cat-tile{display:block;text-decoration:none;background:#fff;border:1px solid var(--taj-line);border-radius:999px 999px 14px 14px;padding:2rem 1rem 1.25rem;text-align:center;color:var(--taj-ink);transition:border-color .15s,background .15s}
+.cat-tile:hover{border-color:var(--taj-gold);background:#fffaf0;color:var(--taj-ink)}
+.cat-tile .bi{font-size:1.6rem;color:var(--taj-gold-d)}
+.cat-tile strong{display:block;font-family:'Bricolage Grotesque',sans-serif;margin-top:.35rem}
+.cat-tile small{color:var(--taj-muted)}
+
+/* product cards */
+.product-card{background:#fff;border:1px solid var(--taj-line);border-radius:12px;overflow:hidden;height:100%;display:flex;flex-direction:column}
+.product-card .thumb{aspect-ratio:1/1;background:#eceef5;display:block;overflow:hidden}
+.product-card .thumb img{width:100%;height:100%;object-fit:cover}
+.product-card .body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.product-card h3{font-size:1.02rem;margin:0}
+.product-card h3 a{color:var(--taj-ink);text-decoration:none}
+.product-card h3 a:hover{color:var(--taj-gold-d)}
+.cat-label{font-size:.78rem;color:var(--taj-muted)}
+.price{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.2rem;color:var(--taj-ink)}
+.stock-in{color:#177245;font-size:.85rem;font-weight:600}
+.stock-low{color:#a15c00;font-size:.85rem;font-weight:600}
+.stock-out{color:#b3261e;font-size:.85rem;font-weight:600}
+
+/* product detail gallery */
+.gallery-main{aspect-ratio:1/1;background:#eceef5;border-radius:14px;overflow:hidden;border:1px solid var(--taj-line)}
+.gallery-main img{width:100%;height:100%;object-fit:contain}
+.gallery-thumbs button{border:2px solid transparent;padding:0;background:none;border-radius:8px;overflow:hidden;width:68px;height:68px}
+.gallery-thumbs button.active{border-color:var(--taj-gold)}
+.gallery-thumbs img{width:100%;height:100%;object-fit:cover}
+
+.panel{background:#fff;border:1px solid var(--taj-line);border-radius:12px}
+.cart-img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#eceef5}
+.qty-input{width:84px}
+
+/* footer */
+.site-footer{background:var(--taj-ink);color:#c5cae3;margin-top:4rem}
+.site-footer h5{color:#fff;font-size:1rem;margin-bottom:.9rem}
+.site-footer a{color:#c5cae3;text-decoration:none}
+.site-footer a:hover{color:var(--taj-gold)}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin-bottom:.45rem}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);font-size:.85rem}
+
+/* auth */
+.auth-card{max-width:440px;margin:3rem auto}
+
+/* admin */
+.admin-body{background:#f1f2f8}
+.admin-side{background:var(--taj-ink);min-height:100vh;width:240px;flex-shrink:0}
+.admin-side .nav-link{color:#c5cae3;border-radius:8px;padding:.55rem .85rem}
+.admin-side .nav-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.admin-side .nav-link.active{background:var(--taj-gold);color:var(--taj-ink);font-weight:600}
+.stat{padding:1.1rem 1.25rem}
+.stat .num{font-family:'Bricolage Grotesque',sans-serif;font-size:1.8rem;font-weight:700;color:var(--taj-ink);line-height:1.1}
+.stat .lbl{color:var(--taj-muted);font-size:.88rem}
+@media (max-width:991px){.admin-side{width:100%;min-height:auto}}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

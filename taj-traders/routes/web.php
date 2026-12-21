@@ -15,6 +15,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/products', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/products/{product}', [ShopController::class, 'show'])->name('shop.show');
 
+/* ---------------- Cart (guest and customer) ---------------- */
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/cart/items/{product}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/items/{product}', [CartController::class, 'remove'])->name('cart.remove');
+
 /* ---------------- Customer auth ---------------- */
 Route::middleware('guest:web')->group(function () {
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
@@ -32,11 +38,6 @@ Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('a
 
 /* ---------------- Customer area (login required) ---------------- */
 Route::middleware(['auth:web', 'active'])->group(function () {
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
-    Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/cart/items/{item}', [CartController::class, 'remove'])->name('cart.remove');
-
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [CheckoutController::class, 'place'])->name('checkout.place');
 

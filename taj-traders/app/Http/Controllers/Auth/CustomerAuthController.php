@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\GuestCart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,7 +12,7 @@ class CustomerAuthController extends Controller
 {
     public function showRegister() { return view('auth.register'); }
 
-    public function register(Request $request)
+    public function register(Request $request, GuestCart $guestCart)
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -25,13 +26,14 @@ class CustomerAuthController extends Controller
         $user = User::create($data);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        $guestCart->mergeIntoUser($request, $user);
 
         return redirect()->route('home')->with('success', 'Welcome to Taj Traders, '.$user->name.'!');
     }
 
     public function showLogin() { return view('auth.login'); }
 
-    public function login(Request $request)
+    public function login(Request $request, GuestCart $guestCart)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -40,6 +42,7 @@ class CustomerAuthController extends Controller
 
         if (Auth::guard('web')->attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $guestCart->mergeIntoUser($request, $request->user());
             return redirect()->intended(route('home'));
         }
 

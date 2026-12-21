@@ -21,13 +21,13 @@
               <a class="fw-semibold text-decoration-none" href="{{ route('shop.show', $item->product) }}">{{ $item->product->name }}</a>
               <div class="small text-secondary">@rupee($item->product->price) each &middot; {{ $item->product->stock }} in stock</div>
               <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                <form method="POST" action="{{ route('cart.update', $item) }}" class="d-flex gap-2">
+                <form method="POST" action="{{ route('cart.update', $item->product) }}" class="d-flex gap-2">
                   @csrf @method('PATCH')
-                  <label class="visually-hidden" for="q{{ $item->id }}">Quantity</label>
-                  <input id="q{{ $item->id }}" type="number" name="quantity" class="form-control form-control-sm qty-input" value="{{ $item->quantity }}" min="1" max="{{ max($item->product->stock, 1) }}">
+                  <label class="visually-hidden" for="q{{ $item->product->id }}">Quantity</label>
+                  <input id="q{{ $item->product->id }}" type="number" name="quantity" class="form-control form-control-sm qty-input" value="{{ $item->quantity }}" min="1" max="{{ max($item->product->stock, 1) }}">
                   <button class="btn btn-sm btn-outline-taj">Update</button>
                 </form>
-                <form method="POST" action="{{ route('cart.remove', $item) }}">@csrf @method('DELETE')
+                <form method="POST" action="{{ route('cart.remove', $item->product) }}">@csrf @method('DELETE')
                   <button class="btn btn-sm btn-link text-danger">Remove</button></form>
               </div>
             </div>

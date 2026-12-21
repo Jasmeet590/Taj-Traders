@@ -10,7 +10,7 @@
   $navCategories = \App\Models\Category::active()->orderBy('name')->get();
   $cartCount = auth('web')->check()
       ? (int) \App\Models\CartItem::whereHas('cart', fn ($q) => $q->where('user_id', auth('web')->id()))->sum('quantity')
-      : 0;
+      : app(\App\Support\GuestCart::class)->count(request());
 @endphp
 
 <div class="topstrip py-1">

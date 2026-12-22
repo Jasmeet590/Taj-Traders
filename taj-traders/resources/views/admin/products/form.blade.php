@@ -16,8 +16,13 @@
       <input id="short_description" name="short_description" maxlength="255" value="{{ old('short_description', $product->short_description) }}" class="form-control @error('short_description') is-invalid @enderror"></div>
     <div class="mb-3"><label class="form-label" for="description">Full description</label>
       <textarea id="description" name="description" rows="6" class="form-control @error('description') is-invalid @enderror">{{ old('description', $product->description) }}</textarea></div>
-    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG or WebP, up to 2 MB each, max 8. The first image is the main image.)</span></label>
-      <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"></div>
+    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG or WebP, up to 2 MB each, max 8. HEIC/HEIF photos are converted to JPEG in your browser.)</span></label>
+      <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"></div>
+    <div class="mb-3">
+      <button id="generate-product-details" type="button" class="btn btn-outline-taj"><i class="bi bi-stars me-1"></i>Generate details from first photo</button>
+      <div class="form-text">Select a product photo above first. AI suggestions will fill the text fields for you to review; price and stock stay manual.</div>
+      <div id="ai-product-status" class="small mt-2" role="status" aria-live="polite"></div>
+    </div>
     @if ($editing && $product->images->isNotEmpty())
       <div class="d-flex flex-wrap gap-3">
         @foreach ($product->images as $img)
@@ -44,3 +49,108 @@
 </div>
 </form>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script>
+(() => {
+  const button = document.getElementById('generate-product-details');
+  const imageInput = document.getElementById('images');
+  const status = document.getElementById('ai-product-status');
+  const productForm = imageInput?.closest('form');
+  if (!button || !imageInput || !status || !productForm) return;
+
+  let conversionPromise = Promise.resolve();
+  let conversionFailed = false;
+  let resubmittingAfterConversion = false;
+  const isHeic = (file) => /\.(heic|heif)$/i.test(file.name)
+    || ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'].includes(file.type.toLowerCase());
+
+  imageInput.addEventListener('change', () => {
+    conversionFailed = false;
+    conversionPromise = (async () => {
+      const selected = Array.from(imageInput.files);
+      if (!selected.some(isHeic)) return;
+      if (typeof window.heic2any !== 'function') throw new Error('HEIC conversion could not load. Refresh the page or choose a JPG, PNG, or WebP photo.');
+
+      status.className = 'small mt-2 text-secondary';
+      status.textContent = 'Converting HEIC photos to JPEG in your browser…';
+      const converted = [];
+      for (const file of selected) {
+        if (!isHeic(file)) {
+          converted.push(file);
+          continue;
+        }
+
+        const result = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+        const jpeg = Array.isArray(result) ? result[0] : result;
+        const filename = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+        converted.push(new File([jpeg], filename, { type: 'image/jpeg', lastModified: Date.now() }));
+      }
+
+      const transfer = new DataTransfer();
+      converted.forEach((file) => transfer.items.add(file));
+      imageInput.files = transfer.files;
+      status.className = 'small mt-2 text-success';
+      status.textContent = 'HEIC photo converted to JPEG and ready to upload.';
+    })().catch((error) => {
+      conversionFailed = true;
+      status.className = 'small mt-2 text-danger';
+      status.textContent = error.message || 'Could not convert this HEIC photo. Try another image.';
+    });
+  });
+
+  productForm.addEventListener('submit', async (event) => {
+    if (resubmittingAfterConversion || !Array.from(imageInput.files).some(isHeic)) return;
+    event.preventDefault();
+    await conversionPromise;
+    if (conversionFailed) return;
+    resubmittingAfterConversion = true;
+    if (event.submitter) productForm.requestSubmit(event.submitter);
+    else productForm.requestSubmit();
+  });
+
+  button.addEventListener('click', async () => {
+    await conversionPromise;
+    if (conversionFailed) return;
+    const photo = imageInput.files[0];
+    if (!photo) {
+      status.className = 'small mt-2 text-danger';
+      status.textContent = 'Choose a product photo first.';
+      imageInput.focus();
+      return;
+    }
+
+    const payload = new FormData();
+    payload.append('photo', photo);
+    button.disabled = true;
+    status.className = 'small mt-2 text-secondary';
+    status.textContent = 'Reading the photo and drafting product details…';
+
+    try {
+      const response = await fetch(@json(route('admin.products.ai-details')), {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: payload,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not generate product details.');
+
+      document.getElementById('name').value = result.name;
+      document.getElementById('short_description').value = result.short_description;
+      document.getElementById('description').value = result.description;
+      status.className = 'small mt-2 text-success';
+      status.textContent = 'Draft generated. Review the wording and verify product facts before saving.';
+    } catch (error) {
+      status.className = 'small mt-2 text-danger';
+      status.textContent = error.message || 'Could not generate product details. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+@endpush

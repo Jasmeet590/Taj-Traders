@@ -61,6 +61,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+        Route::post('/products/ai-details', [Admin\ProductController::class, 'generateDetails'])
+            ->middleware('throttle:8,1')->name('products.ai-details');
         Route::resource('products', Admin\ProductController::class)->except('show');
         Route::resource('categories', Admin\CategoryController::class)->except(['show', 'create']);
 

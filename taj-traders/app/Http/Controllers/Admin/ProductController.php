@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -41,6 +43,121 @@ class ProductController extends Controller
     public function create()
     {
         return view('admin.products.form', ['product' => new Product(['is_active' => true]), 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function generateDetails(Request $request)
+    {
+        $data = $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $apiKey = config('services.openai.key');
+        if (! $apiKey) {
+            return response()->json(['message' => 'AI product drafting is not configured. Add OPENAI_API_KEY to the server .env file.'], 503);
+        }
+
+        $photo = $data['photo'];
+        $imageData = 'data:'.$photo->getMimeType().';base64,'.base64_encode(file_get_contents($photo->getRealPath()));
+
+        try {
+            $response = Http::withToken($apiKey)
+                ->acceptJson()
+                ->timeout(45)
+                ->post('https://api.openai.com/v1/responses', [
+                    'model' => config('services.openai.model'),
+                    'store' => false,
+                    'max_output_tokens' => 600,
+                    'input' => [
+                        [
+                            'role' => 'system',
+                            'content' => 'Write polished, customer-facing ecommerce copy from a product photo. Make the short description sound like natural storefront marketing copy: concise, clear, and focused on what the product is and its practical value. Do not narrate the photo or mention the label, packaging, or what the label says (for example, never write “the label lists” or “as shown on the bottle”). Use visible or legible product facts only; never invent ingredients, size, quantity, certifications, health benefits, origin, or performance claims. Mention intended settings only when they read naturally as a useful customer benefit. If details are uncertain, keep the copy general. Return plain text descriptions without markdown.',
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => [
+                                ['type' => 'input_text', 'text' => 'Identify the product and draft a product name, a customer-facing short description under 255 characters, and a fuller customer-facing product description. Write as copy that could appear directly on an online store product page, not as an image analysis or report. Do not refer to the photo, label, or packaging. Do not make up facts.'],
+                                ['type' => 'input_image', 'image_url' => $imageData, 'detail' => 'high'],
+                            ],
+                        ],
+                    ],
+                    'text' => [
+                        'format' => [
+                            'type' => 'json_schema',
+                            'name' => 'product_details',
+                            'strict' => true,
+                            'schema' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'name' => ['type' => 'string'],
+                                    'short_description' => ['type' => 'string'],
+                                    'description' => ['type' => 'string'],
+                                ],
+                                'required' => ['name', 'short_description', 'description'],
+                                'additionalProperties' => false,
+                            ],
+                        ],
+                    ],
+                ]);
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            Log::warning('OpenAI product draft request could not connect.', ['message' => $exception->getMessage()]);
+
+            return response()->json(['message' => 'Could not reach the AI service. Please try again.'], 502);
+        }
+
+        if (! $response->successful()) {
+            $providerCode = $response->json('error.code');
+            $providerType = $response->json('error.type');
+            Log::warning('OpenAI product draft request failed.', [
+                'status' => $response->status(),
+                'code' => $providerCode,
+                'type' => $providerType,
+                'request_id' => $response->header('x-request-id'),
+            ]);
+
+            $quotaCodes = [
+                'credit_balance_exhausted', 'insufficient_quota', 'usage_limit_exceeded',
+                'organization_spend_limit_exceeded', 'project_spend_limit_exceeded',
+                'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+            ];
+            if ($response->status() === 429 && in_array($providerCode, $quotaCodes, true)) {
+                return response()->json(['message' => 'OpenAI API billing or a usage limit is blocking requests. Check the API project’s billing, usage, and spend limits.'], 502);
+            }
+            if ($response->status() === 429 && in_array($providerCode, ['rate_limit_exceeded', 'slow_down'], true)) {
+                return response()->json(['message' => 'The AI service is receiving requests too quickly. Wait briefly, then try again.'], 429);
+            }
+            if ($response->status() === 401) {
+                return response()->json(['message' => 'The OpenAI API key was rejected. Replace it with a valid key in the server .env file.'], 502);
+            }
+
+            return response()->json(['message' => 'The AI service could not draft this product (HTTP '.$response->status().'). Check the API key, project access, and model configuration.'], 502);
+        }
+
+        $text = null;
+        foreach ($response->json('output', []) as $output) {
+            if (($output['type'] ?? null) !== 'message') {
+                continue;
+            }
+            foreach ($output['content'] ?? [] as $content) {
+                if (($content['type'] ?? null) === 'output_text') {
+                    $text = $content['text'] ?? null;
+                    break 2;
+                }
+            }
+        }
+        $details = is_string($text) ? json_decode($text, true) : null;
+
+        if (! is_array($details)
+            || ! is_string($details['name'] ?? null)
+            || ! is_string($details['short_description'] ?? null)
+            || ! is_string($details['description'] ?? null)) {
+            return response()->json(['message' => 'The AI returned an incomplete draft. Please try another photo.'], 502);
+        }
+
+        return response()->json([
+            'name' => mb_substr(trim($details['name']), 0, 150),
+            'short_description' => mb_substr(trim($details['short_description']), 0, 255),
+            'description' => mb_substr(trim($details['description']), 0, 5000),
+        ]);
     }
 
     public function store(Request $request)

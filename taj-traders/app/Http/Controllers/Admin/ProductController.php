@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -226,8 +227,51 @@ class ProductController extends Controller
     private function saveImages(Product $product, Request $request): void
     {
         foreach ($request->file('images', []) as $file) {
-            // Stored on the "public" disk under a random hashed filename (original name is never trusted).
-            $product->images()->save(new ProductImage(['path' => $file->store('products', 'public')]));
+            $path = $this->storeOptimizedWebp($file->getRealPath());
+            $product->images()->save(new ProductImage(['path' => $path]));
         }
+    }
+
+    private function storeOptimizedWebp(string $sourcePath): string
+    {
+        if (! function_exists('imagewebp')) {
+            throw new \RuntimeException('The GD extension with WebP support is required to save product images.');
+        }
+
+        $source = @imagecreatefromstring(file_get_contents($sourcePath));
+        if (! $source) {
+            throw new \RuntimeException('The uploaded product image could not be processed.');
+        }
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $maxDimension = 1600;
+        $scale = min(1, $maxDimension / max($width, $height));
+        $targetWidth = max(1, (int) round($width * $scale));
+        $targetHeight = max(1, (int) round($height * $scale));
+        $target = imagecreatetruecolor($targetWidth, $targetHeight);
+
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        $transparent = imagecolorallocatealpha($target, 0, 0, 0, 127);
+        imagefill($target, 0, 0, $transparent);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+
+        ob_start();
+        $encoded = imagewebp($target, null, 82);
+        $contents = ob_get_clean();
+        imagedestroy($source);
+        imagedestroy($target);
+
+        if (! $encoded || $contents === false || $contents === '') {
+            throw new \RuntimeException('The uploaded product image could not be converted to WebP.');
+        }
+
+        $path = 'products/'.Str::uuid().'.webp';
+        if (! Storage::disk('public')->put($path, $contents)) {
+            throw new \RuntimeException('The converted product image could not be stored.');
+        }
+
+        return $path;
     }
 }

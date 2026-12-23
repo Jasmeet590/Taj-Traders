@@ -16,7 +16,7 @@
       <input id="short_description" name="short_description" maxlength="255" value="{{ old('short_description', $product->short_description) }}" class="form-control @error('short_description') is-invalid @enderror"></div>
     <div class="mb-3"><label class="form-label" for="description">Full description</label>
       <textarea id="description" name="description" rows="6" class="form-control @error('description') is-invalid @enderror">{{ old('description', $product->description) }}</textarea></div>
-    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG or WebP, up to 2 MB each, max 8. HEIC/HEIF photos are converted to JPEG in your browser.)</span></label>
+    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG or WebP, up to 2 MB each, max 8. Images are resized and saved as optimized WebP. HEIC/HEIF photos are converted in your browser first.)</span></label>
       <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"></div>
     <div class="mb-3">
       <button id="generate-product-details" type="button" class="btn btn-outline-taj"><i class="bi bi-stars me-1"></i>Generate details from first photo</button>

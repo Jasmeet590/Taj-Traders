@@ -9,8 +9,17 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /* ---------------- Storefront (public) ---------------- */
+Route::get('/storage/products/{filename}', function (string $filename) {
+    $disk = Storage::disk('public');
+    $path = 'products/'.$filename;
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path);
+})->where('filename', '[A-Za-z0-9_-]+\.(?:webp|jpg|jpeg|png)');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/products', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/products/{product}', [ShopController::class, 'show'])->name('shop.show');

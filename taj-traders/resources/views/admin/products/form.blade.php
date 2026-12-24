@@ -16,7 +16,7 @@
       <input id="short_description" name="short_description" maxlength="255" value="{{ old('short_description', $product->short_description) }}" class="form-control @error('short_description') is-invalid @enderror"></div>
     <div class="mb-3"><label class="form-label" for="description">Full description</label>
       <textarea id="description" name="description" rows="6" class="form-control @error('description') is-invalid @enderror">{{ old('description', $product->description) }}</textarea></div>
-    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG or WebP, up to 2 MB each, max 8. Images are resized and saved as optimized WebP. HEIC/HEIF photos are converted in your browser first.)</span></label>
+    <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG, WebP or HEIC/HEIF, max 8. Large images are compressed automatically before upload and saved as WebP.)</span></label>
       <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"></div>
     <div class="mb-3">
       <button id="generate-product-details" type="button" class="btn btn-outline-taj"><i class="bi bi-stars me-1"></i>Generate details from first photo</button>
@@ -62,52 +62,90 @@
 
   let conversionPromise = Promise.resolve();
   let conversionFailed = false;
+  let selectionVersion = 0;
   let resubmittingAfterConversion = false;
   const isHeic = (file) => /\.(heic|heif)$/i.test(file.name)
     || ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'].includes(file.type.toLowerCase());
+  const maxBytes = 2 * 1024 * 1024;
+
+  async function compressImage(file) {
+    if (file.size <= maxBytes) return file;
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Image compression is unavailable in this browser.');
+      let scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+      for (let attempt = 0; attempt < 8; attempt++) {
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.8));
+        if (!blob || blob.type !== 'image/webp') throw new Error('This browser cannot compress images to WebP. Try a different browser.');
+        if (blob.size <= maxBytes) {
+          return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp', lastModified: Date.now() });
+        }
+        scale *= 0.75;
+      }
+      throw new Error('Could not reduce this image below 2 MB. Please choose a smaller image.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
 
   imageInput.addEventListener('change', () => {
+    const version = ++selectionVersion;
     conversionFailed = false;
     conversionPromise = (async () => {
       const selected = Array.from(imageInput.files);
-      if (!selected.some(isHeic)) return;
-      if (typeof window.heic2any !== 'function') throw new Error('HEIC conversion could not load. Refresh the page or choose a JPG, PNG, or WebP photo.');
+      if (!selected.some((file) => isHeic(file) || file.size > maxBytes)) return;
+      if (selected.some(isHeic) && typeof window.heic2any !== 'function') throw new Error('HEIC conversion could not load. Refresh the page or choose a JPG, PNG, or WebP photo.');
 
       status.className = 'small mt-2 text-secondary';
-      status.textContent = 'Converting HEIC photos to JPEG in your browser…';
+      status.textContent = 'Preparing images for upload…';
       const converted = [];
       for (const file of selected) {
-        if (!isHeic(file)) {
-          converted.push(file);
-          continue;
+        let prepared = file;
+        if (isHeic(file)) {
+          const result = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+          const jpeg = Array.isArray(result) ? result[0] : result;
+          const filename = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+          prepared = new File([jpeg], filename, { type: 'image/jpeg', lastModified: Date.now() });
         }
-
-        const result = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-        const jpeg = Array.isArray(result) ? result[0] : result;
-        const filename = file.name.replace(/\.(heic|heif)$/i, '.jpg');
-        converted.push(new File([jpeg], filename, { type: 'image/jpeg', lastModified: Date.now() }));
+        converted.push(await compressImage(prepared));
       }
 
+      if (version !== selectionVersion) return;
       const transfer = new DataTransfer();
       converted.forEach((file) => transfer.items.add(file));
       imageInput.files = transfer.files;
       status.className = 'small mt-2 text-success';
-      status.textContent = 'HEIC photo converted to JPEG and ready to upload.';
+      status.textContent = 'Images are ready to upload.';
     })().catch((error) => {
+      if (version !== selectionVersion) return;
       conversionFailed = true;
       status.className = 'small mt-2 text-danger';
-      status.textContent = error.message || 'Could not convert this HEIC photo. Try another image.';
+      status.textContent = error.message || 'Could not prepare this image. Try another image.';
     });
   });
 
   productForm.addEventListener('submit', async (event) => {
-    if (resubmittingAfterConversion || !Array.from(imageInput.files).some(isHeic)) return;
+    if (resubmittingAfterConversion) return;
     event.preventDefault();
-    await conversionPromise;
+    const submitter = event.submitter;
+    let pending;
+    do {
+      pending = conversionPromise;
+      await pending;
+    } while (pending !== conversionPromise);
     if (conversionFailed) return;
     resubmittingAfterConversion = true;
-    if (event.submitter) productForm.requestSubmit(event.submitter);
+    if (submitter) productForm.requestSubmit(submitter);
     else productForm.requestSubmit();
+    resubmittingAfterConversion = false;
   });
 
   button.addEventListener('click', async () => {

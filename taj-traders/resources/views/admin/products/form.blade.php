@@ -17,7 +17,13 @@
     <div class="mb-3"><label class="form-label" for="description">Full description</label>
       <textarea id="description" name="description" rows="6" class="form-control @error('description') is-invalid @enderror">{{ old('description', $product->description) }}</textarea></div>
     <div class="mb-3"><label class="form-label" for="images">Product images <span class="text-secondary small">(JPG, PNG, WebP or HEIC/HEIF, max 8. Large images are compressed automatically before upload and saved as WebP.)</span></label>
-      <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"></div>
+      <input id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror">
+      <div id="image-picker-tiles" class="d-flex flex-wrap gap-2 mt-2" hidden>
+        <div id="image-previews" class="d-flex flex-wrap gap-2"></div>
+        <button id="choose-images" type="button" class="btn btn-outline-secondary d-flex flex-column align-items-center justify-content-center" style="width:120px;height:120px;border-style:dashed" aria-label="Choose or replace product images"><span aria-hidden="true" style="font-size:1.8rem;line-height:1">+</span><span class="small mt-2">Choose photos</span></button>
+      </div>
+      <div id="image-picker-hint" class="form-text" hidden>Choosing photos replaces the current selection.</div>
+    </div>
     <div class="mb-3">
       <button id="generate-product-details" type="button" class="btn btn-outline-taj"><i class="bi bi-stars me-1"></i>Generate details from first photo</button>
       <div class="form-text">Select a product photo above first. AI suggestions will fill the text fields for you to review; price and stock stay manual.</div>
@@ -44,6 +50,7 @@
     <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" @checked(old('is_active', $product->is_active))><label class="form-check-label" for="is_active">Active (visible in store)</label></div>
     <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" role="switch" id="is_featured" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))><label class="form-check-label" for="is_featured">Featured on homepage</label></div>
     <button class="btn btn-gold w-100">{{ $editing ? 'Save changes' : 'Add product' }}</button>
+    <div id="product-submit-status" class="small mt-2" role="status" aria-live="polite"></div>
     <a href="{{ route('admin.products.index') }}" class="btn btn-link w-100">Cancel</a>
   </div></div>
 </div>
@@ -57,16 +64,57 @@
   const button = document.getElementById('generate-product-details');
   const imageInput = document.getElementById('images');
   const status = document.getElementById('ai-product-status');
+  const submitStatus = document.getElementById('product-submit-status');
+  const tiles = document.getElementById('image-picker-tiles');
+  const previews = document.getElementById('image-previews');
+  const chooseImages = document.getElementById('choose-images');
   const productForm = imageInput?.closest('form');
   if (!button || !imageInput || !status || !productForm) return;
 
   let conversionPromise = Promise.resolve();
   let conversionFailed = false;
+  let conversionPending = false;
   let selectionVersion = 0;
   let resubmittingAfterConversion = false;
   const isHeic = (file) => /\.(heic|heif)$/i.test(file.name)
     || ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'].includes(file.type.toLowerCase());
   const maxBytes = 2 * 1024 * 1024;
+
+  if (tiles && previews && chooseImages && typeof DataTransfer !== 'undefined') {
+    imageInput.classList.add('visually-hidden');
+    tiles.hidden = false;
+    document.getElementById('image-picker-hint').hidden = false;
+    chooseImages.addEventListener('click', () => imageInput.click());
+  }
+
+  function renderPreviews() {
+    if (!previews || tiles.hidden) return;
+    previews.replaceChildren();
+    Array.from(imageInput.files).forEach((file, index) => {
+      const tile = document.createElement('div');
+      tile.className = 'position-relative border rounded overflow-hidden';
+      tile.style.cssText = 'width:120px;height:120px;background:#f3f3f3';
+      const img = document.createElement('img');
+      img.alt = file.name;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      const url = URL.createObjectURL(file);
+      img.onload = img.onerror = () => URL.revokeObjectURL(url);
+      img.src = url;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-sm btn-dark position-absolute top-0 end-0 m-1';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Remove ' + file.name);
+      remove.addEventListener('click', () => {
+        const transfer = new DataTransfer();
+        Array.from(imageInput.files).forEach((item, i) => { if (i !== index) transfer.items.add(item); });
+        imageInput.files = transfer.files;
+        imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      tile.append(img, remove);
+      previews.append(tile);
+    });
+  }
 
   async function compressImage(file) {
     if (file.size <= maxBytes) return file;
@@ -97,8 +145,11 @@
   }
 
   imageInput.addEventListener('change', () => {
+    renderPreviews();
     const version = ++selectionVersion;
     conversionFailed = false;
+    conversionPending = true;
+    if (submitStatus) submitStatus.textContent = '';
     conversionPromise = (async () => {
       const selected = Array.from(imageInput.files);
       if (!selected.some((file) => isHeic(file) || file.size > maxBytes)) return;
@@ -122,6 +173,7 @@
       const transfer = new DataTransfer();
       converted.forEach((file) => transfer.items.add(file));
       imageInput.files = transfer.files;
+      renderPreviews();
       status.className = 'small mt-2 text-success';
       status.textContent = 'Images are ready to upload.';
     })().catch((error) => {
@@ -129,22 +181,47 @@
       conversionFailed = true;
       status.className = 'small mt-2 text-danger';
       status.textContent = error.message || 'Could not prepare this image. Try another image.';
+    }).finally(() => {
+      if (version === selectionVersion) conversionPending = false;
     });
   });
 
   productForm.addEventListener('submit', async (event) => {
     if (resubmittingAfterConversion) return;
+    if (conversionFailed) {
+      event.preventDefault();
+      if (submitStatus) {
+        submitStatus.className = 'small mt-2 text-danger';
+        submitStatus.textContent = 'Could not prepare your images. Please choose them again or use smaller images.';
+      }
+      return;
+    }
+    if (!conversionPending) return;
     event.preventDefault();
     const submitter = event.submitter;
+    if (submitStatus) {
+      submitStatus.className = 'small mt-2 text-secondary';
+      submitStatus.textContent = 'Preparing images before saving…';
+    }
     let pending;
     do {
       pending = conversionPromise;
       await pending;
     } while (pending !== conversionPromise);
-    if (conversionFailed) return;
+    if (conversionFailed) {
+      if (submitStatus) {
+        submitStatus.className = 'small mt-2 text-danger';
+        submitStatus.textContent = 'Could not prepare your images. Please choose them again or use smaller images.';
+      }
+      return;
+    }
     resubmittingAfterConversion = true;
-    if (submitter) productForm.requestSubmit(submitter);
-    else productForm.requestSubmit();
+    if (typeof productForm.requestSubmit === 'function') {
+      if (submitter) productForm.requestSubmit(submitter);
+      else productForm.requestSubmit();
+    } else {
+      HTMLFormElement.prototype.submit.call(productForm);
+    }
     resubmittingAfterConversion = false;
   });
 

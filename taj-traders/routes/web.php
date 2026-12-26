@@ -8,10 +8,22 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
+use App\Services\ProductThumbnail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 /* ---------------- Storefront (public) ---------------- */
+Route::get('/product-thumbnails/{filename}', function (string $filename) {
+    $path = ProductThumbnail::ensureExists($filename);
+    abort_unless($path, 404);
+
+    $response = Storage::disk('public')->response($path);
+    if (str_starts_with($path, 'product-thumbnails/')) {
+        $response->headers->set('Cache-Control', 'public, max-age=604800');
+    }
+    return $response;
+})->where('filename', '[A-Za-z0-9_-]+\.(?:webp|jpg|jpeg|png)')->name('product-thumbnail');
+
 Route::get('/storage/products/{filename}', function (string $filename) {
     $disk = Storage::disk('public');
     $path = 'products/'.$filename;

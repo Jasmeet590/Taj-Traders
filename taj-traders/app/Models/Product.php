@@ -35,6 +35,18 @@ class Product extends Model
         return $first ? Storage::disk('public')->url($first->path) : asset('images/placeholder.svg');
     }
 
+    public function getThumbnailUrlAttribute(): string
+    {
+        $image = $this->images->first();
+        if (! $image) {
+            return asset('images/placeholder.svg');
+        }
+        if (preg_match('/^products\/([A-Za-z0-9_-]+\.(?:webp|jpg|jpeg|png))$/', $image->path, $matches)) {
+            return route('product-thumbnail', ['filename' => $matches[1]]);
+        }
+        return $image->url;
+    }
+
     public function getInStockAttribute(): bool { return $this->stock > 0; }
 
     public static function makeSlug(string $name, ?int $ignoreId = null): string

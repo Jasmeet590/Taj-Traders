@@ -1,6 +1,6 @@
 <div class="product-card">
   <a class="thumb" href="{{ route('shop.show', $product) }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ $product->image_url }}" alt="" loading="lazy">
+    <img src="{{ $product->thumbnail_url }}" alt="" loading="lazy" decoding="async">
   </a>
   <div class="body">
     @if ($product->category)<span class="cat-label">{{ $product->category->name }}</span>@endif

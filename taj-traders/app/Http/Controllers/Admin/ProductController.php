@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\ProductThumbnail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -206,6 +207,7 @@ class ProductController extends Controller
 
         foreach ($product->images()->whereIn('id', $data['remove_images'] ?? [])->get() as $img) {
             Storage::disk('public')->delete($img->path);
+            Storage::disk('public')->delete(ProductThumbnail::path(basename($img->path)));
             $img->delete();
         }
 
@@ -218,6 +220,7 @@ class ProductController extends Controller
     {
         foreach ($product->images as $img) {
             Storage::disk('public')->delete($img->path);
+            Storage::disk('public')->delete(ProductThumbnail::path(basename($img->path)));
         }
         $product->delete(); // images rows cascade; order history keeps its name/price snapshot
 

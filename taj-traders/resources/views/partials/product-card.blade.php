@@ -8,7 +8,7 @@
     @if ($product->stock > 0 && $product->stock <= 5)<span class="visually-hidden">Only {{ $product->stock }} left in stock</span>@endif
     @if ($product->category)<span class="cat-label">{{ $product->category->name }}</span>@endif
     <h3><a href="{{ route('shop.show', $product) }}">{{ $product->name }}</a></h3>
-    @if ($product->short_description)<p class="product-card-description">{{ \Illuminate\Support\Str::limit($product->short_description, 70) }}</p>@endif
+    @if ($product->short_description)<p class="product-card-description">{{ \Illuminate\Support\Str::limit($product->short_description, 55) }}</p>@endif
     <div class="product-card-purchase mt-auto">
       <div class="product-card-price">
         <span class="price">@rupee($product->price)</span>
@@ -17,7 +17,7 @@
         @php $cardQuantity = (int) ($cardCartQuantities[$product->id] ?? 0); @endphp
         <div class="card-cart" data-product-id="{{ $product->id }}" data-quantity="{{ $cardQuantity }}" data-max="{{ min($product->stock, 100) }}" data-add-url="{{ route('cart.add', $product) }}" data-update-url="{{ route('cart.update', $product) }}" data-remove-url="{{ route('cart.remove', $product) }}">
           <form method="POST" action="{{ route('cart.add', $product) }}" class="card-cart-add" @if ($cardQuantity > 0) hidden @endif>@csrf<input type="hidden" name="quantity" value="1">
-            <button class="btn btn-taj btn-sm w-100 product-card-add"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add to cart</span></button>
+            <button class="btn btn-taj btn-sm w-100 product-card-add" aria-label="Add {{ $product->name }} to cart"><span>Add</span><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
           </form>
           <div class="card-cart-controls" @if ($cardQuantity < 1) hidden @endif>
             <div class="product-card-stepper" role="group" aria-label="Quantity of {{ $product->name }} in cart">

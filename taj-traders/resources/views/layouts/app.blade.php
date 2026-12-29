@@ -37,9 +37,11 @@
         <button class="mobile-header-menu" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle menu"><i class="bi bi-list" aria-hidden="true"></i></button>
       </div>
       <div class="col-12 col-lg-5 order-lg-2">
-        <form class="search-box input-group" action="{{ route('shop.index') }}" method="GET" role="search">
-          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search products" aria-label="Search products" maxlength="100">
+        <form class="search-box input-group" action="{{ route('shop.index') }}" method="GET" role="search" data-product-search data-suggestions-url="{{ route('shop.suggestions') }}">
+          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search for products" aria-label="Search products" aria-describedby="search-status" autocomplete="off" maxlength="100">
           <button class="btn btn-gold" aria-label="Search"><i class="bi bi-search"></i></button>
+          <div class="search-suggestions" data-search-suggestions hidden></div>
+          <span id="search-status" class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
         </form>
       </div>
       <div class="col-12 col-lg-4 order-lg-3">
@@ -128,6 +130,7 @@
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('js/product-card-cart.js') }}?v={{ @filemtime(public_path('js/product-card-cart.js')) ?: '1' }}" defer></script>
+<script src="{{ asset('js/product-search.js') }}?v={{ @filemtime(public_path('js/product-search.js')) ?: '1' }}" defer></script>
 @stack('scripts')
 </body>
 </html>

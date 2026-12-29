@@ -35,6 +35,7 @@ Route::get('/storage/products/{filename}', function (string $filename) {
 })->where('filename', '[A-Za-z0-9_-]+\.(?:webp|jpg|jpeg|png)');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/search/suggestions', [ShopController::class, 'suggestions'])->middleware('throttle:60,1')->name('shop.suggestions');
 Route::get('/products', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/products/{product}', [ShopController::class, 'show'])->name('shop.show');
 

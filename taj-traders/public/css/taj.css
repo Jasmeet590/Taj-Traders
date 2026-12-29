@@ -41,13 +41,23 @@ a{text-underline-offset:3px}
 /* top strip + header */
 .topstrip{background:var(--taj-ink);color:#d6daee;font-size:.85rem}
 .topstrip a{color:#fff;text-decoration:none}
-.site-header{background:#fff;border-bottom:1px solid var(--taj-line)}
+.site-header{position:relative;z-index:20;background:#fff;border-bottom:1px solid var(--taj-line)}
 .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none}
 .brand img{height:42px;width:auto}
 .brand-word{font-size:1.45rem;font-weight:700;line-height:1;color:var(--taj-ink)}
 .brand-sub{display:block;font-family:'Figtree',sans-serif;font-size:.72rem;font-weight:500;color:var(--taj-muted);letter-spacing:.02em;margin-top:3px}
-.search-box .form-control{border-color:var(--taj-line);border-radius:999px 0 0 999px;padding-left:1.1rem}
+.search-box .form-control{min-height:48px;background:#faf9f6;border-color:#d9d5cc;border-radius:999px 0 0 999px;padding-left:1.1rem}
 .search-box .btn{border-radius:0 999px 999px 0;padding-inline:1.2rem}
+.search-suggestions{position:absolute;z-index:30;top:calc(100% + .5rem);left:0;right:0;overflow:hidden;background:#fff;border:1px solid var(--taj-line);border-radius:14px;box-shadow:0 14px 34px rgba(27,35,71,.16)}
+.search-suggestions[hidden]{display:none}
+.search-suggestion{display:flex;align-items:center;gap:.75rem;padding:.65rem .85rem;color:var(--taj-ink);text-decoration:none;border-bottom:1px solid #f0eeea}
+.search-suggestion:hover,.search-suggestion:focus-visible{background:#f8f6f1;color:var(--taj-ink)}
+.search-suggestion img{width:46px;height:46px;object-fit:contain;background:#f8f6f1;border-radius:8px}
+.search-suggestion-info{min-width:0;flex:1}.search-suggestion-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}.search-suggestion-info small{color:#646a7c}
+.search-suggestion-price{font-weight:700;white-space:nowrap;font-size:.88rem}
+.search-suggestions-message{padding:.9rem;color:#606579;font-size:.85rem}
+.search-suggestions-all{display:block;padding:.8rem;color:var(--taj-ink-2);font-size:.85rem;font-weight:700;text-align:center;text-decoration:none}
+.search-suggestions-all:hover{text-decoration:underline}
 .nav-link{color:var(--taj-text);font-weight:500}
 .nav-link:hover,.nav-link.active{color:var(--taj-gold-d)}
 .cart-badge{background:var(--taj-gold);color:var(--taj-ink);font-weight:700;font-size:.7rem}

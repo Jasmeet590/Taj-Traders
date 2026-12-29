@@ -8,6 +8,28 @@ use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
+    public function suggestions(Request $request)
+    {
+        $data = $request->validate(['search' => ['nullable', 'string', 'max:100']]);
+        $search = trim($data['search'] ?? '');
+        if (mb_strlen($search) < 2) {
+            return response()->json(['products' => []]);
+        }
+
+        $products = Product::active()->with('images')
+            ->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('short_description', 'like', "%{$search}%"))
+            ->orderBy('name')->limit(6)->get();
+
+        return response()->json(['products' => $products->map(fn ($product) => [
+            'name' => $product->name,
+            'price' => '₹'.number_format((float) $product->price, 2),
+            'url' => route('shop.show', $product),
+            'image' => $product->thumbnail_url,
+            'in_stock' => $product->stock > 0,
+        ])]);
+    }
+
     public function index(Request $request)
     {
         $request->validate([

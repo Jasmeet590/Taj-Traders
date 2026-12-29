@@ -39,7 +39,29 @@ class ProductController extends Controller
             ->when($request->query('status') === 'inactive', fn ($q) => $q->where('is_active', false))
             ->latest()->paginate(10)->withQueryString();
 
-        return view('admin.products.index', compact('products'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.products.index', compact('products', 'categories'));
+    }
+
+    public function updateCategory(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'category_id' => ['present', 'nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        $product->update(['category_id' => $data['category_id']]);
+
+        if ($request->expectsJson()) {
+            $product->load('category');
+
+            return response()->json([
+                'message' => 'Category saved.',
+                'category_active' => $product->category?->is_active,
+            ]);
+        }
+
+        return back()->with('success', 'Category updated for '.$product->name.'.');
     }
 
     public function create()

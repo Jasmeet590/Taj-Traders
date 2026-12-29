@@ -99,23 +99,7 @@
   ];
 @endphp
 
-<section class="mb-5">
-  <div class="d-flex justify-content-between align-items-end mb-3">
-    <h2 class="h3 mb-0">Featured products</h2>
-    <a href="{{ route('shop.index') }}">View all</a>
-  </div>
-  @if ($featured->isEmpty())
-    <div class="panel p-4 text-center text-secondary">No products yet. Check back soon.</div>
-  @else
-    <div class="row g-3">
-      @foreach ($featured as $product)
-        <div class="col-6 col-md-4 col-lg-3">@include('partials.product-card', ['product' => $product])</div>
-      @endforeach
-    </div>
-  @endif
-</section>
-
-<section aria-labelledby="categories-heading">
+<section class="home-categories" aria-labelledby="categories-heading">
   <div class="category-section-heading">
     <h2 id="categories-heading" class="h3 mb-0">Shop by category</h2>
     @if ($categories->count() > 2)<span class="category-swipe-hint">Swipe to explore <i class="bi bi-arrow-right" aria-hidden="true"></i></span>@endif
@@ -130,6 +114,22 @@
           <span class="cat-tile-text"><strong>{{ $cat->name }}</strong><small>{{ $cat->products_count }} {{ \Illuminate\Support\Str::plural('product', $cat->products_count) }}</small></span>
           <i class="bi bi-arrow-up-right cat-tile-arrow" aria-hidden="true"></i>
         </a>
+      @endforeach
+    </div>
+  @endif
+</section>
+
+<section class="home-products" aria-labelledby="featured-heading">
+  <div class="home-products-heading">
+    <div><p class="home-section-eyebrow">A little something for every day</p><h2 id="featured-heading" class="h3 mb-0">Featured products</h2></div>
+    <a href="{{ route('shop.index') }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+  @if ($featured->isEmpty())
+    <div class="panel p-4 text-center text-secondary">No products yet. Check back soon.</div>
+  @else
+    <div class="row g-3">
+      @foreach ($featured as $product)
+        <div class="col-6 col-md-4 col-lg-3">@include('partials.product-card', ['product' => $product])</div>
       @endforeach
     </div>
   @endif

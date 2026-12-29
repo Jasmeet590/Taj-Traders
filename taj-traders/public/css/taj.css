@@ -106,6 +106,24 @@ a{text-underline-offset:3px}
 @media(min-width:481px) and (max-width:767px){.home-shelf.is-ready .home-hero-feature{left:8%;width:84%}}
 @media(max-width:480px){.home-hero-inner{grid-template-columns:1fr;padding:2.35rem 0}.home-shelf{width:min(100%,220px);justify-self:center;margin-top:.5rem}.home-hero-mark{display:none}.hero h1{max-width:14ch}.home-hero-actions{gap:.9rem}}
 
+/* A compact welcome leaves more room for shopping above the fold. */
+.home-hero-inner{grid-template-columns:minmax(0,1fr) minmax(180px,250px);gap:clamp(1.5rem,5vw,4rem);padding:1.7rem 0}
+.hero h1{font-size:clamp(2rem,3.5vw,3rem);max-width:18ch;line-height:1.08}
+.hero .home-hero-eyebrow{margin-bottom:.65rem}
+.hero .home-hero-description{margin:.65rem 0 1rem;line-height:1.5}
+.home-hero-actions .btn{padding:.6rem 1rem;font-size:.9rem}
+.home-hero-mark{max-width:190px}
+.home-categories{margin-bottom:2.25rem}
+.home-products{margin-bottom:3rem}
+.home-products-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.home-section-eyebrow{margin:0 0 .3rem;color:#8a641c;font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.home-products-heading>a{flex-shrink:0;color:var(--taj-ink-2);font-size:.88rem;font-weight:700;text-decoration:none}
+.home-products-heading>a:hover{text-decoration:underline}
+.home-products-heading>a i{margin-left:.2rem}
+@media(max-width:767px){.home-hero-inner{grid-template-columns:minmax(0,1fr) minmax(115px,145px);gap:.9rem;padding:1.35rem 0}.hero h1{font-size:clamp(1.55rem,4.5vw,2.25rem)}.hero .home-hero-description{font-size:.86rem;margin:.55rem 0 .8rem}.hero .home-hero-eyebrow{font-size:.66rem;margin-bottom:.5rem}.home-hero-actions{gap:.6rem}.home-hero-actions .btn{padding:.5rem .75rem;font-size:.8rem}.home-hero-actions>span{font-size:.73rem}.home-shelf{width:100%;margin:0}.home-hero-mark{display:flex;max-width:125px}.home-categories{margin-bottom:1.5rem}.home-products-heading{margin-bottom:.8rem}}
+@media(max-width:767px){.home-shelf.is-ready .home-shelf-stage{aspect-ratio:1 / 1.25}}
+@media(max-width:360px){.home-hero-inner{grid-template-columns:minmax(0,1fr) 105px}.hero h1{font-size:1.45rem}.home-hero-actions>span{display:none}}
+
 /* Homepage categories */
 .category-section-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
 .category-swipe-hint{display:none;color:var(--taj-muted);font-size:.75rem;white-space:nowrap}

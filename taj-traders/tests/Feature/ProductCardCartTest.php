@@ -23,7 +23,7 @@ class ProductCardCartTest extends TestCase
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true, 'is_featured' => true]);
         $product->images()->create(['path' => 'products/tea.webp']);
-        $this->get(route('home'))->assertOk()->assertSee('Good things for everyday living.')->assertSee('View Tea')->assertSeeInOrder(['Featured products', 'Shop by category']);
+        $this->get(route('home'))->assertOk()->assertSee('Good things for everyday living.')->assertSee('View Tea')->assertSeeInOrder(['Shop by category', 'Featured products']);
     }
 
     public function test_homepage_has_a_fallback_when_there_are_no_product_photos(): void

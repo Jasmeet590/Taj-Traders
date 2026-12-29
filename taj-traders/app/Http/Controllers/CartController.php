@@ -29,17 +29,26 @@ class CartController extends Controller
         $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:100']]);
 
         if ($product->stock < 1) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Sorry, this product is out of stock.'], 422);
+            }
             return back()->with('error', 'Sorry, this product is out of stock.');
         }
 
         if (! $request->user()) {
             $contents = $guestCart->contents($request);
             if (! $guestCart->hasProductSlot($request, $product->id)) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => 'Your guest cart can hold up to 30 different products.'], 422);
+                }
                 return redirect()->route('cart.index')->with('error', 'Your guest cart can hold up to 30 different products.');
             }
             $wanted = ($contents[$product->id] ?? 0) + $data['quantity'];
-            $contents[$product->id] = min($wanted, $product->stock);
+            $contents[$product->id] = min($wanted, $product->stock, 100);
             $guestCart->save($contents);
+            if ($request->expectsJson()) {
+                return response()->json(['quantity' => $contents[$product->id], 'cartCount' => array_sum($contents), 'message' => $wanted > $contents[$product->id] ? 'Maximum available quantity reached.' : '']);
+            }
             $message = $wanted > $product->stock
                 ? "Only {$product->stock} in stock. We set your cart to the maximum available."
                 : 'Added to your cart. Your cart will be saved on this device for 30 days.';
@@ -50,8 +59,12 @@ class CartController extends Controller
         $cart = $request->user()->cart()->firstOrCreate([]);
         $item = $cart->items()->firstOrNew(['product_id' => $product->id]);
         $wanted = ($item->exists ? $item->quantity : 0) + $data['quantity'];
-        $item->quantity = min($wanted, $product->stock);
+        $item->quantity = min($wanted, $product->stock, 100);
         $item->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['quantity' => $item->quantity, 'cartCount' => (int) $cart->items()->sum('quantity'), 'message' => $wanted > $item->quantity ? 'Maximum available quantity reached.' : '']);
+        }
 
         $msg = $wanted > $product->stock
             ? "Only {$product->stock} in stock. We set your cart to the maximum available."
@@ -71,6 +84,10 @@ class CartController extends Controller
             $contents[$product->id] = min($data['quantity'], max($product->stock, 1));
             $guestCart->save($contents);
 
+            if ($request->expectsJson()) {
+                return response()->json(['quantity' => $contents[$product->id], 'cartCount' => array_sum($contents)]);
+            }
+
             return back()->with('success', 'Cart updated.');
         }
 
@@ -78,6 +95,10 @@ class CartController extends Controller
 
         $item->quantity = min($data['quantity'], max($item->product->stock, 1));
         $item->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['quantity' => $item->quantity, 'cartCount' => (int) $request->user()->cart->items()->sum('quantity')]);
+        }
 
         return back()->with('success', 'Cart updated.');
     }
@@ -90,11 +111,18 @@ class CartController extends Controller
             unset($contents[$product->id]);
             $guestCart->save($contents);
 
+            if ($request->expectsJson()) {
+                return response()->json(['quantity' => 0, 'cartCount' => array_sum($contents)]);
+            }
+
             return back()->with('success', 'Item removed from your cart.');
         }
 
         $item = $request->user()->cart()->firstOrCreate([])->items()->where('product_id', $product->id)->firstOrFail();
         $item->delete();
+        if ($request->expectsJson()) {
+            return response()->json(['quantity' => 0, 'cartCount' => (int) $request->user()->cart->items()->sum('quantity')]);
+        }
         return back()->with('success', 'Item removed from your cart.');
     }
 }

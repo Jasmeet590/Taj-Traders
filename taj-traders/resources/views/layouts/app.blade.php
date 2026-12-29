@@ -64,8 +64,8 @@
               <li class="nav-item"><a class="btn btn-sm btn-outline-taj ms-lg-1" href="{{ route('register') }}">Create account</a></li>
             @endauth
             <li class="nav-item ms-lg-2">
-              <a class="nav-link position-relative" href="{{ route('cart.index') }}" aria-label="Cart, {{ $cartCount }} items"><i class="bi bi-bag fs-5"></i>
-                @if ($cartCount)<span class="badge rounded-pill cart-badge position-absolute top-0 start-100 translate-middle-x" style="margin-left:-4px">{{ $cartCount }}</span>@endif
+              <a class="nav-link position-relative" href="{{ route('cart.index') }}" aria-label="Cart, {{ $cartCount }} items" data-cart-link><i class="bi bi-bag fs-5"></i>
+                <span class="badge rounded-pill cart-badge position-absolute top-0 start-100 translate-middle-x" style="margin-left:-4px" data-cart-count @if (! $cartCount) hidden @endif>{{ $cartCount }}</span>
               </a>
             </li>
           </ul>
@@ -123,6 +123,7 @@
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/product-card-cart.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

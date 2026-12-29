@@ -5,7 +5,7 @@
   <title>@yield('title', config('store.name').' - '.config('store.tagline'))</title>
   <meta name="description" content="@yield('description', 'Shop everyday essentials online at Taj Traders. Cash on Delivery available.')">
 </head>
-<body class="@hasSection('sticky-purchase') has-sticky-purchase @endif">
+<body class="storefront @hasSection('sticky-purchase') has-sticky-purchase @endif">
 @php
   $navCategories = \App\Models\Category::active()->orderBy('name')->get();
   $cartCount = auth('web')->check()

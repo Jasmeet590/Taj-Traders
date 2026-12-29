@@ -20,6 +20,19 @@ main{flex:1}
 a{text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--taj-gold);outline-offset:2px}
 
+/* Shared storefront surfaces and controls */
+.storefront{--taj-bg:#f8f6f2;--taj-line:#e7e2da;--taj-muted:#62687c;--bs-body-bg:var(--taj-bg);--bs-border-color:var(--taj-line);background:var(--taj-bg)}
+.storefront main{line-height:1.55}
+.storefront .panel{border-color:var(--taj-line);border-radius:16px;box-shadow:0 8px 30px rgba(27,35,71,.035)}
+.storefront .btn{font-weight:600}
+.storefront .btn-taj,.storefront .btn-gold,.storefront .btn-outline-taj{border-radius:9px}
+.storefront .form-control,.storefront .form-select{border-color:#d8d5d0}
+.storefront .form-control:focus,.storefront .form-select:focus{border-color:var(--taj-ink-2);box-shadow:0 0 0 .2rem rgba(43,53,102,.16)}
+.storefront .form-check-input:checked{background-color:var(--taj-ink);border-color:var(--taj-ink)}
+.storefront .form-check-input:focus{border-color:var(--taj-ink-2);box-shadow:0 0 0 .2rem rgba(43,53,102,.16)}
+.storefront .form-label{color:var(--taj-ink);font-weight:600}
+.storefront .site-footer{margin-top:clamp(3rem,6vw,5rem)}
+
 /* buttons */
 .btn-taj{--bs-btn-bg:var(--taj-ink);--bs-btn-border-color:var(--taj-ink);--bs-btn-color:#fff;--bs-btn-hover-bg:var(--taj-ink-2);--bs-btn-hover-border-color:var(--taj-ink-2);--bs-btn-hover-color:#fff;--bs-btn-active-bg:var(--taj-ink-2);--bs-btn-active-color:#fff;--bs-btn-disabled-color:#fff;--bs-btn-disabled-bg:var(--taj-ink);--bs-btn-disabled-border-color:var(--taj-ink)}
 .btn-gold{--bs-btn-bg:var(--taj-gold);--bs-btn-border-color:var(--taj-gold);--bs-btn-color:#1b2347;--bs-btn-hover-bg:#f0b93f;--bs-btn-hover-border-color:#f0b93f;--bs-btn-hover-color:#1b2347;--bs-btn-active-bg:#f0b93f;--bs-btn-active-color:#1b2347;font-weight:600}
@@ -46,7 +59,7 @@ a{text-underline-offset:3px}
   .site-header .brand-word{font-size:1.18rem}
   .site-header .brand-sub{font-size:.62rem}
   .mobile-header-actions{display:flex;align-items:center;gap:.35rem}
-  .mobile-header-cart,.mobile-header-menu{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--taj-line);border-radius:10px;background:#fff;color:var(--taj-ink);text-decoration:none;font-size:1.25rem}
+  .mobile-header-cart,.mobile-header-menu{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--taj-line);border-radius:10px;background:#fff;color:var(--taj-ink);text-decoration:none;font-size:1.25rem}
   .mobile-header-cart:hover,.mobile-header-menu:hover{color:var(--taj-ink);background:#f7f7fb}
   .mobile-cart-badge{position:absolute;top:-4px;right:-4px;min-width:19px;padding:.28em .4em}
   .site-header .search-box .form-control,.site-header .search-box .btn{min-height:42px}
@@ -114,8 +127,8 @@ a{text-underline-offset:3px}
 .product-card .price{font-size:1.2rem;line-height:1.2}
 .product-card-add{min-height:40px;display:flex;align-items:center;justify-content:center;gap:.5rem;font-weight:600}
 .product-card-add i{font-size:.75rem}
-.product-card-stepper{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:40px;border:1px solid #d6d8e3;border-radius:7px;overflow:hidden;background:#fff}
-.product-card-stepper button{height:40px;border:0;background:transparent;color:var(--taj-ink);font-size:1.25rem;line-height:1}
+.product-card-stepper{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:44px;border:1px solid #d6d8e3;border-radius:7px;overflow:hidden;background:#fff}
+.product-card-stepper button{height:44px;border:0;background:transparent;color:var(--taj-ink);font-size:1.25rem;line-height:1}
 .product-card-stepper button:hover:not(:disabled){background:#f2f1ee}
 .product-card-stepper button:disabled{opacity:.45}
 .product-card-stepper .card-cart-quantity{text-align:center;font-weight:700;font-size:.9rem}
@@ -184,7 +197,7 @@ a{text-underline-offset:3px}
 .shopping-item-actions{display:flex;align-items:center;gap:1rem;margin-top:.8rem}
 .shopping-stepper{display:flex;align-items:center;border:1px solid #dedee5;border-radius:8px;overflow:hidden}
 .shopping-stepper form{margin:0}
-.shopping-stepper button{display:block;width:36px;height:34px;border:0;background:#fff;color:var(--taj-ink);font-size:1.1rem}
+.shopping-stepper button{display:block;width:44px;height:44px;border:0;background:#fff;color:var(--taj-ink);font-size:1.1rem}
 .shopping-stepper button:hover:not(:disabled){background:#f4f2ee}
 .shopping-stepper button:disabled{opacity:.35}
 .shopping-stepper span{min-width:30px;text-align:center;font-size:.84rem;font-weight:700}

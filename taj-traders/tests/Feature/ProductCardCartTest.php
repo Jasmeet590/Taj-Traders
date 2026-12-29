@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,6 +11,13 @@ use Tests\TestCase;
 class ProductCardCartTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_homepage_categories_have_links_and_stable_icons(): void
+    {
+        Category::create(['name' => 'Groceries', 'slug' => 'groceries', 'is_active' => true]);
+        Category::create(['name' => 'Other goods', 'slug' => 'other-goods', 'is_active' => true]);
+        $this->get(route('home'))->assertOk()->assertSee('category-tiles')->assertSee('bi-basket2')->assertSee('bi-grid')->assertSee('category=groceries');
+    }
 
     public function test_homepage_uses_a_featured_product_in_the_hero(): void
     {

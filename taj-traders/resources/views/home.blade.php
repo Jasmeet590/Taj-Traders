@@ -30,7 +30,14 @@
 @endsection
 
 @section('content')
-@php $icons = ['bi-basket2','bi-house-heart','bi-droplet-half','bi-pencil','bi-box-seam','bi-gem','bi-phone','bi-bag-heart']; @endphp
+@php
+  $categoryIcons = [
+    'groceries' => 'bi-basket2',
+    'home-kitchen' => 'bi-house-heart',
+    'personal-care' => 'bi-droplet-half',
+    'stationery' => 'bi-pencil',
+  ];
+@endphp
 
 <section class="mb-5">
   <div class="d-flex justify-content-between align-items-end mb-3">
@@ -48,20 +55,21 @@
   @endif
 </section>
 
-<section>
-  <h2 class="h3 mb-3">Shop by category</h2>
+<section aria-labelledby="categories-heading">
+  <div class="category-section-heading">
+    <h2 id="categories-heading" class="h3 mb-0">Shop by category</h2>
+    @if ($categories->count() > 2)<span class="category-swipe-hint">Swipe to explore <i class="bi bi-arrow-right" aria-hidden="true"></i></span>@endif
+  </div>
   @if ($categories->isEmpty())
     <p class="text-secondary">Categories will appear here soon.</p>
   @else
-    <div class="row g-3">
+    <div class="category-tiles" role="region" aria-label="Product categories" tabindex="0">
       @foreach ($categories as $cat)
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="cat-tile" href="{{ route('shop.index', ['category' => $cat->slug]) }}">
-            <i class="bi {{ $icons[$loop->index % count($icons)] }}"></i>
-            <strong>{{ $cat->name }}</strong>
-            <small>{{ $cat->products_count }} {{ \Illuminate\Support\Str::plural('product', $cat->products_count) }}</small>
-          </a>
-        </div>
+        <a class="cat-tile" href="{{ route('shop.index', ['category' => $cat->slug]) }}">
+          <span class="cat-tile-icon"><i class="bi {{ $categoryIcons[$cat->slug] ?? 'bi-grid' }}" aria-hidden="true"></i></span>
+          <span class="cat-tile-text"><strong>{{ $cat->name }}</strong><small>{{ $cat->products_count }} {{ \Illuminate\Support\Str::plural('product', $cat->products_count) }}</small></span>
+          <i class="bi bi-arrow-up-right cat-tile-arrow" aria-hidden="true"></i>
+        </a>
       @endforeach
     </div>
   @endif

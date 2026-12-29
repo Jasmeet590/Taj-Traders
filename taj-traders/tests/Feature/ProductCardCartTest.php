@@ -11,6 +11,18 @@ class ProductCardCartTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_homepage_uses_a_featured_product_in_the_hero(): void
+    {
+        $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true, 'is_featured' => true]);
+        $product->images()->create(['path' => 'products/tea.webp']);
+        $this->get(route('home'))->assertOk()->assertSee('Good things for everyday living.')->assertSee('View Tea')->assertSeeInOrder(['Featured products', 'Shop by category']);
+    }
+
+    public function test_homepage_has_a_fallback_when_there_are_no_product_photos(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('EVERYDAY ESSENTIALS');
+    }
+
     public function test_signed_in_customer_can_add_update_and_remove_from_product_card(): void
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true]);

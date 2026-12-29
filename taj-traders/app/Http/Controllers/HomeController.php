@@ -23,6 +23,16 @@ class HomeController extends Controller
         $shelfProducts = Product::active()->whereHas('images')->with('images')
             ->inRandomOrder()->take(6)->get();
 
-        return view('home', compact('categories', 'featured', 'shelfProducts'));
+        $newArrivals = Product::active()->with('images', 'category')->latest()->orderByDesc('id')->take(8)->get();
+
+        $categoryRows = $categories->where('products_count', '>', 0)->take(3)->map(function ($category) {
+            return [
+                'category' => $category,
+                'products' => Product::active()->with('images', 'category')
+                    ->where('category_id', $category->id)->latest()->orderByDesc('id')->take(8)->get(),
+            ];
+        });
+
+        return view('home', compact('categories', 'featured', 'shelfProducts', 'newArrivals', 'categoryRows'));
     }
 }

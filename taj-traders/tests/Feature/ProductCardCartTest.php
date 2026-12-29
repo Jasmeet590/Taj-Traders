@@ -54,6 +54,20 @@ class ProductCardCartTest extends TestCase
             ->assertDontSee('View Inactive Shelf Item')->assertSee('data-shelf-previous')->assertSee('data-shelf-next');
     }
 
+    public function test_homepage_shows_new_arrivals_and_nonempty_active_category_rows(): void
+    {
+        $category = Category::create(['name' => 'Pantry', 'slug' => 'pantry', 'is_active' => true]);
+        $empty = Category::create(['name' => 'Empty category', 'slug' => 'empty-category', 'is_active' => true]);
+        $inactive = Category::create(['name' => 'Hidden category', 'slug' => 'hidden-category', 'is_active' => false]);
+        Product::create(['name' => 'Rice', 'slug' => 'rice', 'category_id' => $category->id, 'price' => 50, 'stock' => 3, 'is_active' => true]);
+        Product::create(['name' => 'Hidden item', 'slug' => 'hidden-item', 'category_id' => $inactive->id, 'price' => 50, 'stock' => 3, 'is_active' => true]);
+
+        $response = $this->get(route('home'))->assertOk()->assertSee('New arrivals')
+            ->assertSee('category-row-'.$category->id)->assertSee('category=pantry')
+            ->assertDontSee('category-row-'.$empty->id)->assertDontSee('Hidden item');
+        $response->assertSee('data-add-url', false);
+    }
+
     public function test_signed_in_customer_can_add_update_and_remove_from_product_card(): void
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true]);

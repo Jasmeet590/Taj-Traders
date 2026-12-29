@@ -143,13 +143,43 @@
   @if ($featured->isEmpty())
     <div class="panel p-4 text-center text-secondary">No products yet. Check back soon.</div>
   @else
-    <div class="row g-3">
+    <div class="home-product-rail" role="region" aria-label="Featured products" tabindex="0">
       @foreach ($featured as $product)
-        <div class="col-6 col-md-4 col-lg-3">@include('partials.product-card', ['product' => $product])</div>
+        <div class="home-product-rail-item">@include('partials.product-card', ['product' => $product])</div>
       @endforeach
     </div>
   @endif
 </section>
+
+@if ($newArrivals->isNotEmpty())
+  <section class="home-products" aria-labelledby="new-arrivals-heading">
+    <div class="home-products-heading">
+      <div><p class="home-section-eyebrow">Recently added</p><h2 id="new-arrivals-heading" class="h3 mb-0">New arrivals</h2></div>
+      <a href="{{ route('shop.index', ['sort' => 'latest']) }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="home-product-rail" role="region" aria-label="New arrivals" tabindex="0">
+      @foreach ($newArrivals as $product)
+        <div class="home-product-rail-item">@include('partials.product-card', ['product' => $product])</div>
+      @endforeach
+    </div>
+  </section>
+@endif
+
+@foreach ($categoryRows as $categoryRow)
+  @if ($categoryRow['products']->isNotEmpty())
+    <section class="home-products" aria-labelledby="category-row-{{ $categoryRow['category']->id }}">
+      <div class="home-products-heading">
+        <div><p class="home-section-eyebrow">Explore the collection</p><h2 id="category-row-{{ $categoryRow['category']->id }}" class="h3 mb-0">{{ $categoryRow['category']->name }}</h2></div>
+        <a href="{{ route('shop.index', ['category' => $categoryRow['category']->slug]) }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="home-product-rail" role="region" aria-label="{{ $categoryRow['category']->name }} products" tabindex="0">
+        @foreach ($categoryRow['products'] as $product)
+          <div class="home-product-rail-item">@include('partials.product-card', ['product' => $product])</div>
+        @endforeach
+      </div>
+    </section>
+  @endif
+@endforeach
 
 <section class="mt-5">
   <div class="row g-3 text-center">

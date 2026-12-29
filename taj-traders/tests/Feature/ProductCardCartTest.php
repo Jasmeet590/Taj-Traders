@@ -59,4 +59,12 @@ class ProductCardCartTest extends TestCase
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 0, 'is_active' => true]);
         $this->postJson(route('cart.add', $product), ['quantity' => 1])->assertUnprocessable()->assertJsonPath('message', 'Sorry, this product is out of stock.');
     }
+
+    public function test_product_detail_shows_purchase_controls_only_when_in_stock(): void
+    {
+        $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true]);
+        $this->get(route('shop.show', $product))->assertOk()->assertSee('has-sticky-purchase')->assertSee('product-purchase-mobile-price');
+        $product->update(['stock' => 0]);
+        $this->get(route('shop.show', $product))->assertOk()->assertDontSee('has-sticky-purchase')->assertDontSee('product-purchase-mobile-price');
+    }
 }

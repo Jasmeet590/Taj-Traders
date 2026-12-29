@@ -21,20 +21,24 @@
 </div>
 
 <header class="site-header">
-  <div class="container py-3">
-    <div class="row align-items-center g-3">
-      <div class="col-8 col-lg-3">
+  <div class="container site-header-inner py-3">
+    <div class="row align-items-center g-3 site-header-row">
+      <div class="col col-lg-3">
         <a href="{{ route('home') }}" class="brand" aria-label="{{ config('store.name') }} home">
           <img src="{{ asset('images/logo.svg') }}" alt="">
           <span><span class="brand-word">Taj Traders</span><span class="brand-sub">Retail &amp; General Store</span></span>
         </a>
       </div>
-      <div class="col-4 d-lg-none text-end">
-        <button class="btn btn-outline-taj" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle menu"><i class="bi bi-list fs-5"></i></button>
+      <div class="col-auto d-lg-none mobile-header-actions">
+        <a class="mobile-header-cart" href="{{ route('cart.index') }}" aria-label="Cart, {{ $cartCount }} items" data-cart-link>
+          <i class="bi bi-bag" aria-hidden="true"></i>
+          <span class="badge rounded-pill cart-badge mobile-cart-badge" data-cart-count @if (! $cartCount) hidden @endif>{{ $cartCount }}</span>
+        </a>
+        <button class="mobile-header-menu" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle menu"><i class="bi bi-list" aria-hidden="true"></i></button>
       </div>
       <div class="col-12 col-lg-5 order-lg-2">
         <form class="search-box input-group" action="{{ route('shop.index') }}" method="GET" role="search">
-          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search products at Taj Traders" aria-label="Search products" maxlength="100">
+          <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search products" aria-label="Search products" maxlength="100">
           <button class="btn btn-gold" aria-label="Search"><i class="bi bi-search"></i></button>
         </form>
       </div>
@@ -63,7 +67,7 @@
               <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Log in</a></li>
               <li class="nav-item"><a class="btn btn-sm btn-outline-taj ms-lg-1" href="{{ route('register') }}">Create account</a></li>
             @endauth
-            <li class="nav-item ms-lg-2">
+            <li class="nav-item ms-lg-2 d-none d-lg-block">
               <a class="nav-link position-relative" href="{{ route('cart.index') }}" aria-label="Cart, {{ $cartCount }} items" data-cart-link><i class="bi bi-bag fs-5"></i>
                 <span class="badge rounded-pill cart-badge position-absolute top-0 start-100 translate-middle-x" style="margin-left:-4px" data-cart-count @if (! $cartCount) hidden @endif>{{ $cartCount }}</span>
               </a>

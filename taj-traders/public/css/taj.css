@@ -38,6 +38,21 @@ a{text-underline-offset:3px}
 .nav-link{color:var(--taj-text);font-weight:500}
 .nav-link:hover,.nav-link.active{color:var(--taj-gold-d)}
 .cart-badge{background:var(--taj-gold);color:var(--taj-ink);font-weight:700;font-size:.7rem}
+@media(max-width:991px){
+  .site-header-inner{padding-top:.7rem!important;padding-bottom:.7rem!important}
+  .site-header-row{--bs-gutter-y:.65rem}
+  .site-header .brand{gap:.5rem}
+  .site-header .brand img{height:35px}
+  .site-header .brand-word{font-size:1.18rem}
+  .site-header .brand-sub{font-size:.62rem}
+  .mobile-header-actions{display:flex;align-items:center;gap:.35rem}
+  .mobile-header-cart,.mobile-header-menu{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--taj-line);border-radius:10px;background:#fff;color:var(--taj-ink);text-decoration:none;font-size:1.25rem}
+  .mobile-header-cart:hover,.mobile-header-menu:hover{color:var(--taj-ink);background:#f7f7fb}
+  .mobile-cart-badge{position:absolute;top:-4px;right:-4px;min-width:19px;padding:.28em .4em}
+  .site-header .search-box .form-control,.site-header .search-box .btn{min-height:42px}
+  .site-header #mainNav .nav{gap:.15rem .35rem;padding:.35rem 0 .15rem}
+}
+@media(max-width:575px){.topstrip{font-size:.75rem}.site-header .brand-sub{display:none}}
 
 /* Homepage hero */
 .hero{background:#1b2347;color:#fff;overflow:hidden;position:relative}

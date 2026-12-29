@@ -123,7 +123,7 @@
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('js/product-card-cart.js') }}" defer></script>
+<script src="{{ asset('js/product-card-cart.js') }}?v={{ @filemtime(public_path('js/product-card-cart.js')) ?: '1' }}" defer></script>
 @stack('scripts')
 </body>
 </html>

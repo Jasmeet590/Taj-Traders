@@ -45,6 +45,23 @@
 @push('scripts')
 <script>
 (() => {
+  const grid = document.querySelector('[data-category-grid]');
+  const toggle = document.querySelector('[data-category-toggle]');
+  if (!grid || !toggle) return;
+  const extra = Array.from(grid.querySelectorAll('[data-category-extra]'));
+  if (!extra.length) return;
+  let expanded = false;
+  const render = () => {
+    extra.forEach((tile) => { tile.hidden = !expanded; });
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Show less' : 'View all';
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => { expanded = !expanded; render(); });
+  render();
+})();
+
+(() => {
   const shelf = document.querySelector('[data-home-shelf]');
   if (!shelf) return;
   const items = Array.from(shelf.querySelectorAll('[data-shelf-item]'));
@@ -101,18 +118,17 @@
 
 <section class="home-categories" aria-labelledby="categories-heading">
   <div class="category-section-heading">
-    <h2 id="categories-heading" class="h3 mb-0">Shop by category</h2>
-    @if ($categories->count() > 2)<span class="category-swipe-hint">Swipe to explore <i class="bi bi-arrow-right" aria-hidden="true"></i></span>@endif
+    <div><p class="home-section-eyebrow">Find what you need</p><h2 id="categories-heading" class="h3 mb-0">Shop by category</h2></div>
+    @if ($categories->count() > 8)<button class="category-toggle" type="button" data-category-toggle aria-controls="category-grid" aria-expanded="false" hidden>View all</button>@endif
   </div>
   @if ($categories->isEmpty())
     <p class="text-secondary">Categories will appear here soon.</p>
   @else
-    <div class="category-tiles" role="region" aria-label="Product categories" tabindex="0">
+    <div id="category-grid" class="category-tiles" data-category-grid>
       @foreach ($categories as $cat)
-        <a class="cat-tile" href="{{ route('shop.index', ['category' => $cat->slug]) }}">
+        <a class="cat-tile cat-tile-{{ $loop->index % 6 }}" href="{{ route('shop.index', ['category' => $cat->slug]) }}" @if ($loop->index >= 8) data-category-extra @endif>
           <span class="cat-tile-icon"><i class="bi {{ $categoryIcons[$cat->slug] ?? 'bi-grid' }}" aria-hidden="true"></i></span>
           <span class="cat-tile-text"><strong>{{ $cat->name }}</strong><small>{{ $cat->products_count }} {{ \Illuminate\Support\Str::plural('product', $cat->products_count) }}</small></span>
-          <i class="bi bi-arrow-up-right cat-tile-arrow" aria-hidden="true"></i>
         </a>
       @endforeach
     </div>

@@ -19,6 +19,16 @@ class ProductCardCartTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('category-tiles')->assertSee('bi-basket2')->assertSee('bi-grid')->assertSee('category=groceries');
     }
 
+    public function test_homepage_category_grid_can_expand_when_there_are_more_than_eight_categories(): void
+    {
+        for ($i = 1; $i <= 9; $i++) {
+            Category::create(['name' => "Category $i", 'slug' => "category-$i", 'is_active' => true]);
+        }
+
+        $this->get(route('home'))->assertOk()->assertSee('data-category-toggle')
+            ->assertSee('data-category-extra')->assertSee('category=category-9');
+    }
+
     public function test_homepage_uses_a_featured_product_in_the_hero(): void
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true, 'is_featured' => true]);

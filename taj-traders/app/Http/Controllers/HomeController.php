@@ -20,6 +20,9 @@ class HomeController extends Controller
             $featured = Product::active()->with('images', 'category')->latest()->take(8)->get();
         }
 
-        return view('home', compact('categories', 'featured'));
+        $shelfProducts = Product::active()->whereHas('images')->with('images')
+            ->inRandomOrder()->take(6)->get();
+
+        return view('home', compact('categories', 'featured', 'shelfProducts'));
     }
 }

@@ -31,6 +31,19 @@ class ProductCardCartTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('EVERYDAY ESSENTIALS');
     }
 
+    public function test_shelf_includes_active_products_with_photos_even_when_not_featured(): void
+    {
+        $featured = Product::create(['name' => 'Featured Tea', 'slug' => 'featured-tea', 'price' => 50, 'stock' => 2, 'is_active' => true, 'is_featured' => true]);
+        $featured->images()->create(['path' => 'products/tea.webp']);
+        $other = Product::create(['name' => 'Shelf Rice', 'slug' => 'shelf-rice', 'price' => 80, 'stock' => 2, 'is_active' => true]);
+        $other->images()->create(['path' => 'products/rice.webp']);
+        $inactive = Product::create(['name' => 'Inactive Shelf Item', 'slug' => 'inactive-shelf-item', 'price' => 20, 'stock' => 2, 'is_active' => false]);
+        $inactive->images()->create(['path' => 'products/inactive.webp']);
+
+        $this->get(route('home'))->assertOk()->assertSee('View Featured Tea')->assertSee('View Shelf Rice')
+            ->assertDontSee('View Inactive Shelf Item')->assertSee('data-shelf-previous')->assertSee('data-shelf-next');
+    }
+
     public function test_signed_in_customer_can_add_update_and_remove_from_product_card(): void
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true]);

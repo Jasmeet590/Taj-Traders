@@ -3,7 +3,6 @@
 @section('title', 'Taj Traders - Everyday essentials, delivered to your door')
 
 @section('hero')
-@php $heroProduct = $featured->first(fn ($product) => $product->images->isNotEmpty()); @endphp
 <section class="hero">
   <div class="container">
     <div class="home-hero-inner">
@@ -16,11 +15,25 @@
           <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery</span>
         </div>
       </div>
-      @if ($heroProduct)
-        <a class="home-hero-feature" href="{{ route('shop.show', $heroProduct) }}" aria-label="View {{ $heroProduct->name }}">
-          <div class="home-hero-image"><img src="{{ $heroProduct->thumbnail_url }}" alt="" fetchpriority="high"></div>
-          <div class="home-hero-feature-label"><span>From our shelves</span><strong>{{ $heroProduct->name }}</strong><i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
-        </a>
+      @if ($shelfProducts->isNotEmpty())
+        <div class="home-shelf" data-home-shelf role="region" aria-label="From our shelves" aria-roledescription="carousel">
+          <div class="home-shelf-stage">
+          @foreach ($shelfProducts as $shelfProduct)
+            <a class="home-hero-feature" href="{{ route('shop.show', $shelfProduct) }}" aria-label="View {{ $shelfProduct->name }}" data-shelf-item data-shelf-name="{{ $shelfProduct->name }}" @if (!$loop->first) hidden @endif>
+              <div class="home-hero-image"><img src="{{ $shelfProduct->thumbnail_url }}" alt="" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif></div>
+              <div class="home-hero-feature-label"><span>From our shelves</span><strong>{{ $shelfProduct->name }}</strong><i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
+            </a>
+          @endforeach
+          </div>
+          @if ($shelfProducts->count() > 1)
+            <div class="home-shelf-controls" data-shelf-controls hidden>
+              <button type="button" data-shelf-previous aria-label="Previous product"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+              <span aria-hidden="true" data-shelf-count></span>
+              <button type="button" data-shelf-next aria-label="Next product"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </div>
+            <span class="visually-hidden" aria-live="polite" data-shelf-status></span>
+          @endif
+        </div>
       @else
         <div class="home-hero-mark" aria-hidden="true"><span>TAJ</span><small>EVERYDAY ESSENTIALS</small></div>
       @endif
@@ -28,6 +41,53 @@
   </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+  const shelf = document.querySelector('[data-home-shelf]');
+  if (!shelf) return;
+  const items = Array.from(shelf.querySelectorAll('[data-shelf-item]'));
+  const controls = shelf.querySelector('[data-shelf-controls]');
+  if (items.length < 2 || !controls) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const count = shelf.querySelector('[data-shelf-count]');
+  const status = shelf.querySelector('[data-shelf-status]');
+  let current = 0;
+  let lastMovedAt = Date.now();
+  const render = (announce = false) => {
+    items.forEach((item, index) => {
+      const position = index === current ? 'current'
+        : index === (current + 1) % items.length ? 'next'
+        : items.length > 2 && index === (current - 1 + items.length) % items.length ? 'previous' : 'hidden';
+      item.dataset.position = position;
+      item.tabIndex = position === 'current' ? 0 : -1;
+      item.setAttribute('aria-hidden', position === 'current' ? 'false' : 'true');
+    });
+    count.textContent = `${current + 1} / ${items.length}`;
+    if (announce) status.textContent = `${items[current].dataset.shelfName}, product ${current + 1} of ${items.length}`;
+  };
+  const move = (direction) => {
+    lastMovedAt = Date.now();
+    current = (current + direction + items.length) % items.length;
+    render(true);
+  };
+  render();
+  items.forEach((item) => { item.hidden = false; });
+  shelf.classList.add('is-ready');
+  controls.hidden = false;
+  shelf.querySelector('[data-shelf-previous]').addEventListener('click', () => move(-1));
+  shelf.querySelector('[data-shelf-next]').addEventListener('click', () => move(1));
+  window.setInterval(() => {
+    if (Date.now() - lastMovedAt < 5000 || reducedMotion.matches || document.hidden || shelf.matches(':hover') || shelf.contains(document.activeElement)) return;
+    current = (current + 1) % items.length;
+    lastMovedAt = Date.now();
+    render();
+  }, 1000);
+})();
+</script>
+@endpush
 
 @section('content')
 @php

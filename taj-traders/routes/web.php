@@ -4,6 +4,8 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\OtpController;
+use App\Http\Controllers\Auth\LinkPhoneController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -44,7 +46,13 @@ Route::delete('/cart/items/{product}', [CartController::class, 'remove'])->name(
 
 /* ---------------- Customer auth ---------------- */
 Route::middleware('guest:web')->group(function () {
+    Route::get('/otp', [OtpController::class, 'show'])->name('otp.show');
+    Route::post('/otp/send', [OtpController::class, 'send'])->middleware('throttle:5,1')->name('otp.send');
+    Route::post('/otp/cancel', [OtpController::class, 'cancel'])->name('otp.cancel');
+    Route::post('/otp/verify', [OtpController::class, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register/phone/start', [CustomerAuthController::class, 'startPhoneVerification'])->middleware('throttle:5,1')->name('register.phone.start');
+    Route::post('/register/phone/verify', [CustomerAuthController::class, 'verifyPhone'])->middleware('throttle:10,1')->name('register.phone.verify');
     Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:6,1');
@@ -59,6 +67,9 @@ Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('a
 
 /* ---------------- Customer area (login required) ---------------- */
 Route::middleware(['auth:web', 'active'])->group(function () {
+    Route::get('/account/phone-otp', [LinkPhoneController::class, 'show'])->name('account.phone-otp');
+    Route::post('/account/phone-otp/send', [LinkPhoneController::class, 'send'])->middleware('throttle:5,1')->name('account.phone-otp.send');
+    Route::post('/account/phone-otp/verify', [LinkPhoneController::class, 'verify'])->middleware('throttle:10,1')->name('account.phone-otp.verify');
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [CheckoutController::class, 'place'])->name('checkout.place');
 

@@ -16,6 +16,8 @@
     </div>
     <button class="btn btn-taj w-100">Log in</button>
   </form>
+  <div class="text-center text-secondary small my-3">or</div>
+  <a class="btn btn-outline-taj w-100" href="{{ route('otp.show') }}">Log in with OTP</a>
   <p class="text-center small mt-3 mb-0">New here? <a href="{{ route('register') }}">Create an account</a></p>
 </div>
 @endsection

@@ -40,4 +40,10 @@ return [
         'model' => env('OPENAI_MODEL', 'gpt-6.3-astra'),
     ],
 
+    'msg91' => [
+        'widget_id' => env('MSG91_WIDGET_ID'),
+        'auth_key' => env('MSG91_AUTH_KEY'),
+        'widget_token' => env('MSG91_WIDGET_TOKEN'),
+    ],
+
 ];

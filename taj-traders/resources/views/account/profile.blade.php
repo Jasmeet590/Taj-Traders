@@ -20,5 +20,8 @@
     @endforeach
     <button class="btn btn-taj">Save changes</button>
   </form>
+  <hr>
+  <p class="small">To sign in with OTP, first save your mobile number and verify it.</p>
+  <a href="{{ route('account.phone-otp') }}" class="btn btn-outline-taj">Verify mobile for OTP sign-in</a>
 </div>
 @endsection

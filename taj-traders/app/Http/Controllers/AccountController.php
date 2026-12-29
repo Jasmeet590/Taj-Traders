@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
@@ -57,12 +58,17 @@ class AccountController extends Controller
             'password' => ['nullable', 'min:8', 'confirmed'],
         ], ['phone.regex' => 'Enter a valid 10-digit Indian mobile number.']);
 
-        $user->name = $data['name'];
-        $user->phone = $data['phone'];
-        if (! empty($data['password'])) {
-            $user->password = $data['password'];
-        }
-        $user->save();
+        DB::transaction(function () use ($user, $data) {
+            if ($user->phone !== $data['phone']) {
+                DB::table('verified_phones')->where('user_id', $user->id)->delete();
+            }
+            $user->name = $data['name'];
+            $user->phone = $data['phone'];
+            if (! empty($data['password'])) {
+                $user->password = $data['password'];
+            }
+            $user->save();
+        });
 
         return back()->with('success', 'Your profile has been updated.');
     }

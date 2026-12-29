@@ -3,13 +3,15 @@
 
 @section('content')
 @php $v = fn ($f, $d = '') => old($f, $d); @endphp
-<h1 class="h3 mb-3">Checkout</h1>
+<div class="shopping-page checkout-page">
+<nav class="shopping-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('cart.index') }}">Cart</a><i class="bi bi-chevron-right" aria-hidden="true"></i><span>Checkout</span></nav>
+<div class="shopping-heading"><div><p class="shopping-eyebrow">Almost there</p><h1>Checkout</h1><p>Where should we deliver your order?</p></div></div>
 <form method="POST" action="{{ route('checkout.place') }}" novalidate>
 @csrf
 <div class="row g-4">
   <div class="col-lg-7">
-    <div class="panel p-3 p-md-4">
-      <h2 class="h5 mb-3">Delivery details</h2>
+    <div class="shopping-panel checkout-details">
+      <div class="checkout-section-heading"><span class="checkout-step">1</span><div><h2>Delivery details</h2><p>Enter the details for your delivery.</p></div></div>
       <div class="row g-3">
         @php
           $fields = [
@@ -39,8 +41,8 @@
         @endforeach
       </div>
 
-      <h2 class="h5 mt-4 mb-2">Payment method</h2>
-      <div class="form-check border rounded p-3 ps-5">
+      <div class="checkout-section-heading checkout-payment-heading"><span class="checkout-step">2</span><div><h2>Payment method</h2><p>Choose how you’ll pay.</p></div></div>
+      <div class="form-check checkout-payment-option">
         <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
         <label class="form-check-label" for="cod"><strong>Cash on Delivery</strong><br><span class="small text-secondary">Pay in cash when your order arrives. This is the only payment method available.</span></label>
       </div>
@@ -49,22 +51,26 @@
   </div>
 
   <div class="col-lg-5">
-    <div class="panel p-3 p-md-4">
-      <h2 class="h5 mb-3">Order summary</h2>
+    <div class="shopping-panel shopping-summary checkout-summary">
+      <p class="shopping-eyebrow">The details</p><h2>Order summary</h2>
+      <div class="checkout-summary-items">
       @foreach ($items as $item)
-        <div class="d-flex justify-content-between gap-3 mb-2 small">
-          <span>{{ $item->product->name }} &times; {{ $item->quantity }}</span>
-          <span class="text-nowrap">@rupee($item->line_total)</span>
+        <div class="checkout-summary-item">
+          <img src="{{ $item->product->thumbnail_url }}" alt="" loading="lazy">
+          <div><strong>{{ $item->product->name }}</strong><span>Qty {{ $item->quantity }}</span></div>
+          <strong class="checkout-item-price">@rupee($item->line_total)</strong>
         </div>
       @endforeach
-      <hr>
-      <div class="d-flex justify-content-between"><span>Subtotal</span><span>@rupee($subtotal)</span></div>
-      <div class="d-flex justify-content-between"><span>Delivery</span><span class="text-success">Free</span></div>
-      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total to pay on delivery</span><span>@rupee($subtotal + $shipping)</span></div>
-      <button class="btn btn-gold btn-lg w-100 mt-3">Place order</button>
-      <a href="{{ route('cart.index') }}" class="btn btn-link w-100">Back to cart</a>
+      </div>
+      <div class="shopping-summary-row"><span>Subtotal</span><span>@rupee($subtotal)</span></div>
+      <div class="shopping-summary-row"><span>Delivery</span><span class="shopping-free">@if ($shipping > 0) @rupee($shipping) @else Free @endif</span></div>
+      <div class="shopping-summary-total"><span>Total</span><strong>@rupee($subtotal + $shipping)</strong></div>
+      <p class="shopping-payment-note"><i class="bi bi-cash-coin" aria-hidden="true"></i> Pay on delivery</p>
+      <button class="btn btn-gold shopping-primary">Place order <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      <a href="{{ route('cart.index') }}" class="shopping-back-link">Back to cart</a>
     </div>
   </div>
 </div>
 </form>
+</div>
 @endsection

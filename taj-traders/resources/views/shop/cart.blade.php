@@ -2,52 +2,56 @@
 @section('title', 'Your cart - Taj Traders')
 
 @section('content')
-<h1 class="h3 mb-3">Your cart</h1>
-@if ($items->isEmpty())
-  <div class="panel p-5 text-center">
-    <i class="bi bi-bag fs-1 text-secondary"></i>
-    <p class="my-2">Your cart is empty.</p>
-    <a href="{{ route('shop.index') }}" class="btn btn-taj">Browse products</a>
+<div class="shopping-page">
+  <nav class="shopping-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('shop.index') }}">Shop</a><i class="bi bi-chevron-right" aria-hidden="true"></i><span>Cart</span></nav>
+  <div class="shopping-heading"><div><p class="shopping-eyebrow">Your shopping bag</p><h1>Your cart</h1><p>Review your items before checkout.</p></div>
+    @if ($items->isNotEmpty())<span class="shopping-count">{{ $items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $items->sum('quantity')) }}</span>@endif
   </div>
-@else
-<div class="row g-4">
-  <div class="col-lg-8">
-    <div class="panel">
-      @foreach ($items as $item)
-        <div class="p-3 {{ ! $loop->last ? 'border-bottom' : '' }}">
-          <div class="d-flex gap-3">
-            <img class="cart-img" src="{{ $item->product->image_url }}" alt="">
-            <div class="flex-grow-1">
-              <a class="fw-semibold text-decoration-none" href="{{ route('shop.show', $item->product) }}">{{ $item->product->name }}</a>
-              <div class="small text-secondary">@rupee($item->product->price) each &middot; {{ $item->product->stock }} in stock</div>
-              <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                <form method="POST" action="{{ route('cart.update', $item->product) }}" class="d-flex gap-2">
-                  @csrf @method('PATCH')
-                  <label class="visually-hidden" for="q{{ $item->product->id }}">Quantity</label>
-                  <input id="q{{ $item->product->id }}" type="number" name="quantity" class="form-control form-control-sm qty-input" value="{{ $item->quantity }}" min="1" max="{{ max($item->product->stock, 1) }}">
-                  <button class="btn btn-sm btn-outline-taj">Update</button>
-                </form>
-                <form method="POST" action="{{ route('cart.remove', $item->product) }}">@csrf @method('DELETE')
-                  <button class="btn btn-sm btn-link text-danger">Remove</button></form>
+  @if ($items->isEmpty())
+    <div class="shopping-empty"><span class="shopping-empty-icon"><i class="bi bi-bag" aria-hidden="true"></i></span><h2>Your cart is empty</h2><p>Explore the store and find something for your day.</p><a href="{{ route('shop.index') }}" class="btn btn-taj">Browse products <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></div>
+  @else
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-8">
+        <div class="shopping-panel shopping-items">
+          <div class="shopping-panel-heading"><h2>Items in your cart</h2><a href="{{ route('shop.index') }}">Continue shopping</a></div>
+          @foreach ($items as $item)
+            <article class="shopping-item">
+              <a class="shopping-item-image" href="{{ route('shop.show', $item->product) }}" aria-label="View {{ $item->product->name }}"><img src="{{ $item->product->image_url }}" alt="" loading="lazy"></a>
+              <div class="shopping-item-info">
+                <a class="shopping-item-name" href="{{ route('shop.show', $item->product) }}">{{ $item->product->name }}</a>
+                <p class="shopping-item-unit">@rupee($item->product->price) each</p>
+                @if ($item->product->stock < $item->quantity)<p class="shopping-item-stock">Only {{ $item->product->stock }} currently available</p>@endif
+                <div class="shopping-item-actions">
+                  <div class="shopping-stepper" role="group" aria-label="Quantity of {{ $item->product->name }}">
+                    <form method="POST" action="{{ $item->quantity <= 1 ? route('cart.remove', $item->product) : route('cart.update', $item->product) }}">@csrf @method($item->quantity <= 1 ? 'DELETE' : 'PATCH')
+                      @if ($item->quantity > 1)<input type="hidden" name="quantity" value="{{ $item->quantity - 1 }}">@endif
+                      <button type="submit" aria-label="{{ $item->quantity <= 1 ? 'Remove' : 'Decrease quantity of' }} {{ $item->product->name }}">−</button>
+                    </form>
+                    <span aria-label="Quantity">{{ $item->quantity }}</span>
+                    <form method="POST" action="{{ route('cart.update', $item->product) }}">@csrf @method('PATCH')<input type="hidden" name="quantity" value="{{ min($item->quantity + 1, 100) }}">
+                      <button type="submit" aria-label="Increase quantity of {{ $item->product->name }}" @disabled($item->quantity >= min($item->product->stock, 100))>+</button>
+                    </form>
+                  </div>
+                  <form method="POST" action="{{ route('cart.remove', $item->product) }}">@csrf @method('DELETE')<button class="shopping-remove" type="submit">Remove</button></form>
+                </div>
               </div>
-            </div>
-            <div class="price text-end">@rupee($item->line_total)</div>
-          </div>
+              <div class="shopping-item-total">@rupee($item->line_total)</div>
+            </article>
+          @endforeach
         </div>
-      @endforeach
+      </div>
+      <div class="col-lg-4">
+        <aside class="shopping-panel shopping-summary" aria-label="Order summary">
+          <p class="shopping-eyebrow">The details</p><h2>Order summary</h2>
+          <div class="shopping-summary-row"><span>Subtotal</span><span>@rupee($subtotal)</span></div>
+          <div class="shopping-summary-row"><span>Delivery</span><span class="shopping-free">Free</span></div>
+          <div class="shopping-summary-total"><span>Total</span><strong>@rupee($subtotal)</strong></div>
+          <p class="shopping-payment-note"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery</p>
+          <a href="{{ route('checkout.show') }}" class="btn btn-gold shopping-primary">Proceed to checkout <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          <a href="{{ route('shop.index') }}" class="shopping-back-link">Continue shopping</a>
+        </aside>
+      </div>
     </div>
-  </div>
-  <div class="col-lg-4">
-    <div class="panel p-3">
-      <h2 class="h5">Order total</h2>
-      <div class="d-flex justify-content-between"><span>Subtotal</span><span>@rupee($subtotal)</span></div>
-      <div class="d-flex justify-content-between"><span>Delivery</span><span class="text-success">Free</span></div>
-      <hr>
-      <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>@rupee($subtotal)</span></div>
-      <a href="{{ route('checkout.show') }}" class="btn btn-gold w-100 mt-3">Proceed to checkout</a>
-      <a href="{{ route('shop.index') }}" class="btn btn-link w-100 mt-1">Continue shopping</a>
-    </div>
-  </div>
+  @endif
 </div>
-@endif
 @endsection

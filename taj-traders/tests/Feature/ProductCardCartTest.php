@@ -91,6 +91,18 @@ class ProductCardCartTest extends TestCase
         $this->deleteJson(route('cart.remove', $product))->assertOk()->assertJson(['quantity' => 0, 'cartCount' => 0]);
     }
 
+    public function test_mobile_cart_bar_reflects_cart_count_on_browsing_pages_only(): void
+    {
+        $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 2, 'is_active' => true]);
+        $cookie = json_encode([$product->id => 2]);
+
+        $this->withCookie('taj_guest_cart', $cookie)->get(route('home'))->assertOk()
+            ->assertSee('data-mobile-cart-bar', false)->assertSee('2 items')->assertSee('has-mobile-cart-bar');
+        $this->withCookie('taj_guest_cart', $cookie)->get(route('shop.index'))->assertOk()->assertSee('data-mobile-cart-bar', false);
+        $this->withCookie('taj_guest_cart', $cookie)->get(route('shop.show', $product))->assertOk()->assertDontSee('data-mobile-cart-bar', false);
+        $this->withCookie('taj_guest_cart', $cookie)->get(route('cart.index'))->assertOk()->assertDontSee('data-mobile-cart-bar', false);
+    }
+
     public function test_out_of_stock_product_cannot_be_added(): void
     {
         $product = Product::create(['name' => 'Tea', 'slug' => 'tea', 'price' => 50, 'stock' => 0, 'is_active' => true]);

@@ -5,13 +5,13 @@
   <title>@yield('title', config('store.name').' - '.config('store.tagline'))</title>
   <meta name="description" content="@yield('description', 'Shop everyday essentials online at Taj Traders. Cash on Delivery available.')">
 </head>
-<body class="storefront @hasSection('sticky-purchase') has-sticky-purchase @endif">
 @php
   $navCategories = \App\Models\Category::active()->orderBy('name')->get();
   $cartCount = auth('web')->check()
       ? (int) \App\Models\CartItem::whereHas('cart', fn ($q) => $q->where('user_id', auth('web')->id()))->sum('quantity')
       : app(\App\Support\GuestCart::class)->count(request());
 @endphp
+<body class="storefront @hasSection('sticky-purchase') has-sticky-purchase @endif @if (request()->routeIs('home', 'shop.index') && $cartCount > 0) has-mobile-cart-bar @endif">
 
 <div class="topstrip py-1">
   <div class="container d-flex justify-content-between flex-wrap gap-1">
@@ -88,6 +88,13 @@
     @yield('content')
   </div>
 </main>
+
+@if (request()->routeIs('home', 'shop.index'))
+  <a href="{{ route('cart.index') }}" class="mobile-cart-bar" data-mobile-cart-bar data-cart-link aria-label="Cart, {{ $cartCount }} items" @if (! $cartCount) hidden @endif>
+    <span class="mobile-cart-bar-info"><i class="bi bi-bag-check" aria-hidden="true"></i><span><strong data-mobile-cart-count>{{ $cartCount }} {{ \Illuminate\Support\Str::plural('item', $cartCount) }}</strong><small>Added to your cart</small></span></span>
+    <span class="mobile-cart-bar-action">View cart <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+  </a>
+@endif
 
 <footer class="site-footer pt-5">
   <div class="container">

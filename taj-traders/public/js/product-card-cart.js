@@ -22,6 +22,12 @@
       badge.hidden = count === 0;
     });
     document.querySelectorAll('[data-cart-link]').forEach((link) => link.setAttribute('aria-label', `Cart, ${count} items`));
+    const bar = document.querySelector('[data-mobile-cart-bar]');
+    if (bar) {
+      bar.hidden = count === 0;
+      bar.querySelector('[data-mobile-cart-count]').textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+      document.body.classList.toggle('has-mobile-cart-bar', count > 0);
+    }
   }
 
   function change(card, action) {

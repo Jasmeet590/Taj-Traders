@@ -14,6 +14,7 @@
         ['admin.dashboard','bi-speedometer2','Dashboard','admin.dashboard'],
         ['admin.products.index','bi-box-seam','Products','admin.products.*'],
         ['admin.categories.index','bi-tags','Categories','admin.categories.*'],
+        ['admin.discounts.index','bi-percent','Discounts','admin.discounts.*'],
         ['admin.orders.index','bi-receipt','Orders','admin.orders.*'],
         ['admin.customers.index','bi-people','Customers','admin.customers.*'],
         ['admin.profile','bi-person-gear','My profile','admin.profile*'],

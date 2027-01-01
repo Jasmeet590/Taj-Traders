@@ -17,7 +17,7 @@ class CartController extends Controller
             $subtotal = $cart->subtotal();
         } else {
             $items = $guestCart->items($request);
-            $subtotal = $items->sum(fn ($item) => $item->product->price * $item->quantity);
+            $subtotal = $items->sum(fn ($item) => $item->line_total);
         }
 
         return view('shop.cart', compact('items', 'subtotal'));

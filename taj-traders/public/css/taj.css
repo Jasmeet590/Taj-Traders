@@ -208,6 +208,8 @@ a{text-underline-offset:3px}
 @media(max-width:575px){.product-card .body{padding:.7rem}.product-card h3{font-size:.88rem}.product-card-description{font-size:.73rem}.product-card .price{font-size:1.05rem}.product-card-badge{top:.45rem;left:.45rem;font-size:.62rem}.product-card-purchase{gap:.45rem;padding-top:.55rem}}
 .cat-label{font-size:.78rem;color:var(--taj-muted)}
 .price{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.2rem;color:var(--taj-ink)}
+.sale-original{color:#62687c;font-family:'Figtree',sans-serif;font-size:.78rem;font-weight:400;margin-left:.25rem}
+.sale-tag{display:inline-block;margin-left:.25rem;padding:.15rem .4rem;border-radius:5px;background:#e9f5ed;color:#105b37;font-family:'Figtree',sans-serif;font-size:.68rem;font-weight:700;vertical-align:middle}
 .stock-in{color:#177245;font-size:.85rem;font-weight:600}
 .stock-low{color:#a15c00;font-size:.85rem;font-weight:600}
 .stock-out{color:#b3261e;font-size:.85rem;font-weight:600}

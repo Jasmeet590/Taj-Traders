@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SitewideDiscount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,10 @@ class CheckoutController extends Controller
         if ($cart->items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
+
+        $request->session()->put('checkout_prices', $cart->items->mapWithKeys(fn ($item) => [
+            $item->product_id => ['price' => $item->product->effective_price, 'quantity' => $item->quantity],
+        ])->all());
 
         $address = $user->addresses()->orderByDesc('is_default')->latest()->first();
 
@@ -55,10 +60,18 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        $confirmedPrices = $request->session()->get('checkout_prices', []);
+        if (count($confirmedPrices) !== $cart->items->count()) {
+            return redirect()->route('checkout.show')->with('error', 'Your cart has changed. Please review your order before placing it.');
+        }
+
         try {
-            $order = DB::transaction(function () use ($cart, $user, $data) {
+            $order = DB::transaction(function () use ($cart, $user, $data, $confirmedPrices) {
                 $subtotal = 0;
                 $lines = [];
+                // Lock the offer while checking and recording all order prices.
+                $sitewide = SitewideDiscount::whereKey(1)->lockForUpdate()->first();
+                $pricingTime = now();
 
                 foreach ($cart->items as $item) {
                     // Lock rows so two customers can't buy the last unit at the same time.
@@ -68,8 +81,13 @@ class CheckoutController extends Controller
                             ($product->name ?? 'A product').' does not have enough stock. Please update your cart.'
                         );
                     }
-                    $subtotal += $product->price * $item->quantity;
-                    $lines[] = [$product, $item->quantity];
+                    $price = $product->effectivePriceAt($sitewide, $pricingTime);
+                    $confirmed = $confirmedPrices[$product->id] ?? null;
+                    if (! $confirmed || $confirmed['price'] !== $price || (int) $confirmed['quantity'] !== (int) $item->quantity) {
+                        throw new \RuntimeException('A price or quantity has changed. Please review your cart before placing your order.');
+                    }
+                    $subtotal += $price * $item->quantity;
+                    $lines[] = [$product, $item->quantity, $price];
                 }
 
                 $address = $user->addresses()->create([
@@ -100,11 +118,11 @@ class CheckoutController extends Controller
                     'status' => 'pending',
                 ]);
 
-                foreach ($lines as [$product, $qty]) {
+                foreach ($lines as [$product, $qty, $price]) {
                     $order->items()->create([
                         'product_id' => $product->id,
                         'product_name' => $product->name,
-                        'price' => $product->price,
+                        'price' => $price,
                         'quantity' => $qty,
                     ]);
                     $product->decrement('stock', $qty);
@@ -117,6 +135,8 @@ class CheckoutController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
+
+        $request->session()->forget('checkout_prices');
 
         return redirect()->route('orders.confirmation', $order);
     }

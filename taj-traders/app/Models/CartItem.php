@@ -11,5 +11,5 @@ class CartItem extends Model
     public function cart() { return $this->belongsTo(Cart::class); }
     public function product() { return $this->belongsTo(Product::class); }
 
-    public function getLineTotalAttribute(): float { return (float) $this->product->price * $this->quantity; }
+    public function getLineTotalAttribute(): float { return (float) $this->product->effective_price * $this->quantity; }
 }

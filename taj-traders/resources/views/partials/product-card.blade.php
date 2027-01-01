@@ -11,7 +11,8 @@
     @if ($product->short_description)<p class="product-card-description">{{ \Illuminate\Support\Str::limit($product->short_description, 55) }}</p>@endif
     <div class="product-card-purchase mt-auto">
       <div class="product-card-price">
-        <span class="price">@rupee($product->price)</span>
+        @if ($product->on_sale)<span class="visually-hidden">Sale price </span>@endif<span class="price">@rupee($product->effective_price)</span>
+        @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del><span class="sale-tag">Sale</span>@endif
       </div>
       @if ($product->stock > 0)
         @php $cardQuantity = (int) ($cardCartQuantities[$product->id] ?? 0); @endphp

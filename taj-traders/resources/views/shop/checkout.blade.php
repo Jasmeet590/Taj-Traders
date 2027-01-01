@@ -53,6 +53,7 @@
   <div class="col-lg-5">
     <div class="shopping-panel shopping-summary checkout-summary">
       <p class="shopping-eyebrow">The details</p><h2>Order summary</h2>
+      <p class="small text-secondary">If a price changes, we’ll ask you to review your cart before ordering.</p>
       <div class="checkout-summary-items">
       @foreach ($items as $item)
         <div class="checkout-summary-item">

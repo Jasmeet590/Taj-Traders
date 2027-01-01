@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SitewideDiscount;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
@@ -23,7 +24,7 @@ class ShopController extends Controller
 
         return response()->json(['products' => $products->map(fn ($product) => [
             'name' => $product->name,
-            'price' => '₹'.number_format((float) $product->price, 2),
+            'price' => '₹'.number_format((float) $product->effective_price, 2),
             'url' => route('shop.show', $product),
             'image' => $product->thumbnail_url,
             'in_stock' => $product->stock > 0,
@@ -53,9 +54,13 @@ class ShopController extends Controller
             }
         }
 
+        $sitewide = SitewideDiscount::forRequest();
+        $time = now();
+        $factor = $sitewide && $sitewide->isActiveAt($time) ? 10000 - $sitewide->basisPoints() : 10000;
+        $priceOrder = 'CASE WHEN sale_price IS NOT NULL AND sale_price < price AND (sale_starts_at IS NULL OR sale_starts_at <= ?) AND (sale_ends_at IS NULL OR sale_ends_at > ?) THEN sale_price ELSE ROUND(price * ? / 10000.0, 2) END';
         match ($request->query('sort')) {
-            'price_asc' => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
+            'price_asc' => $query->orderByRaw($priceOrder.' ASC', [$time, $time, $factor]),
+            'price_desc' => $query->orderByRaw($priceOrder.' DESC', [$time, $time, $factor]),
             'name' => $query->orderBy('name'),
             default => $query->latest(),
         };

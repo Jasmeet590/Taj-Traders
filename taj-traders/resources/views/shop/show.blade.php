@@ -26,7 +26,9 @@
     @if ($product->category)<span class="cat-label">{{ $product->category->name }}</span>@endif
     <h1 class="product-detail-title">{{ $product->name }}</h1>
     <div class="product-detail-offer">
-    <p class="price fs-3 mb-1">@rupee($product->price)</p>
+    <p class="price fs-3 mb-1">@if ($product->on_sale)<span class="visually-hidden">Sale price </span>@endif @rupee($product->effective_price)
+      @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del> <span class="sale-tag">Sale</span>@endif
+    </p>
     <p class="mb-0">
       @if ($product->stock < 1)<span class="stock-out"><i class="bi bi-x-circle"></i> Out of stock</span>
       @elseif ($product->stock <= 5)<span class="stock-low"><i class="bi bi-exclamation-circle"></i> Only {{ $product->stock }} left in stock</span>
@@ -38,7 +40,7 @@
     @if ($product->stock > 0)
       <form method="POST" action="{{ route('cart.add', $product) }}" class="product-purchase my-4">
         @csrf
-        <div class="product-purchase-mobile-price"><span>Price</span><strong>@rupee($product->price)</strong></div>
+        <div class="product-purchase-mobile-price"><span>Price</span><strong>@rupee($product->effective_price)</strong></div>
         <div class="product-purchase-quantity">
           <label for="quantity" class="form-label small mb-1">Quantity</label>
           <input type="number" id="quantity" name="quantity" class="form-control qty-input @error('quantity') is-invalid @enderror" value="{{ old('quantity', 1) }}" min="1" max="{{ min($product->stock, 100) }}" required>

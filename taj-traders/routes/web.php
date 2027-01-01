@@ -99,6 +99,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/products/{product}/category', [Admin\ProductController::class, 'updateCategory'])->name('products.category');
         Route::resource('products', Admin\ProductController::class)->except('show');
         Route::resource('categories', Admin\CategoryController::class)->except(['show', 'create']);
+        Route::get('/discounts', [Admin\DiscountController::class, 'index'])->name('discounts.index');
+        Route::put('/discounts/sitewide', [Admin\DiscountController::class, 'updateSitewide'])->name('discounts.sitewide');
+        Route::get('/discounts/create', [Admin\DiscountController::class, 'create'])->name('discounts.create');
+        Route::post('/discounts', [Admin\DiscountController::class, 'store'])->name('discounts.store');
+        Route::get('/discounts/{product}/edit', [Admin\DiscountController::class, 'edit'])->name('discounts.edit');
+        Route::put('/discounts/{product}', [Admin\DiscountController::class, 'update'])->name('discounts.update');
+        Route::delete('/discounts/{product}', [Admin\DiscountController::class, 'destroy'])->name('discounts.destroy');
 
         Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');

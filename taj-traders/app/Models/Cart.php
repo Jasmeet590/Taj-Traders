@@ -13,6 +13,6 @@ class Cart extends Model
 
     public function subtotal(): float
     {
-        return (float) $this->items->sum(fn ($i) => $i->product->price * $i->quantity);
+        return (float) $this->items->sum(fn ($i) => $i->line_total);
     }
 }

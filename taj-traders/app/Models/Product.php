@@ -51,6 +51,22 @@ class Product extends Model
         return $this->effectivePriceAt(SitewideDiscount::forRequest(), now());
     }
 
+    public function getDiscountLabelAttribute(): ?string
+    {
+        $regular = (int) round((float) $this->price * 100);
+        $effective = (int) round((float) $this->effective_price * 100);
+        if ($regular <= 0 || $effective >= $regular) {
+            return null;
+        }
+
+        $hundredths = intdiv(($regular - $effective) * 10000, $regular);
+        if ($hundredths === 0) {
+            return 'Less than 0.01% OFF';
+        }
+
+        return rtrim(rtrim(number_format($hundredths / 100, 2, '.', ''), '0'), '.').'% OFF';
+    }
+
     public function category() { return $this->belongsTo(Category::class); }
     public function images() { return $this->hasMany(ProductImage::class)->orderBy('id'); }
 

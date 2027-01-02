@@ -1,6 +1,7 @@
 <div class="product-card">
   <a class="thumb" href="{{ route('shop.show', $product) }}" tabindex="-1" aria-hidden="true">
     <img src="{{ $product->thumbnail_url }}" alt="" loading="lazy" decoding="async">
+    @if ($product->discount_label)<span class="discount-badge">{{ $product->discount_label }}</span>@endif
     @if ($product->stock < 1)<span class="product-card-badge product-card-badge-out">Out of stock</span>
     @elseif ($product->stock <= 5)<span class="product-card-badge">Only {{ $product->stock }} left</span>@endif
   </a>
@@ -12,7 +13,7 @@
     <div class="product-card-purchase mt-auto">
       <div class="product-card-price">
         @if ($product->on_sale)<span class="visually-hidden">Sale price </span>@endif<span class="price">@rupee($product->effective_price)</span>
-        @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del><span class="sale-tag">Sale</span>@endif
+        @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del><span class="visually-hidden"> {{ $product->discount_label }}</span>@endif
       </div>
       @if ($product->stock > 0)
         @php $cardQuantity = (int) ($cardCartQuantities[$product->id] ?? 0); @endphp

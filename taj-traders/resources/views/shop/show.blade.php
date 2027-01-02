@@ -13,7 +13,7 @@
 
 <div class="row g-4 g-lg-5 product-detail">
   <div class="col-md-7">
-    <div class="gallery-main mb-2"><img id="mainImg" src="{{ $product->image_url }}" alt="{{ $product->name }}"></div>
+    <div class="gallery-main mb-2"><img id="mainImg" src="{{ $product->image_url }}" alt="{{ $product->name }}">@if ($product->discount_label)<span class="discount-badge">{{ $product->discount_label }}</span>@endif</div>
     @if ($product->images->count() > 1)
       <div class="gallery-thumbs d-flex flex-wrap gap-2">
         @foreach ($product->images as $img)
@@ -27,7 +27,7 @@
     <h1 class="product-detail-title">{{ $product->name }}</h1>
     <div class="product-detail-offer">
     <p class="price fs-3 mb-1">@if ($product->on_sale)<span class="visually-hidden">Sale price </span>@endif @rupee($product->effective_price)
-      @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del> <span class="sale-tag">Sale</span>@endif
+      @if ($product->on_sale)<span class="visually-hidden"> Regular price </span><del class="sale-original">@rupee($product->price)</del>@endif
     </p>
     <p class="mb-0">
       @if ($product->stock < 1)<span class="stock-out"><i class="bi bi-x-circle"></i> Out of stock</span>

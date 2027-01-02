@@ -96,4 +96,20 @@ class SitewideDiscountTest extends TestCase
         $offer->update(['enabled' => false]);
         $this->assertSame('100.05', $product->effective_price);
     }
+
+    public function test_discount_badges_show_actual_savings_and_respect_offer_priority(): void
+    {
+        $product = $this->product();
+        $this->get(route('shop.index'))->assertDontSee('% OFF');
+        SitewideDiscount::findOrFail(1)->update(['enabled' => true, 'percentage' => 10]);
+        $this->get(route('shop.index'))->assertSee('10% OFF');
+        $this->get(route('shop.show', $product))->assertSee('10% OFF');
+        $product->update(['sale_price' => '80.00']);
+        $this->get(route('shop.index'))->assertSee('20% OFF');
+        $this->get(route('shop.show', $product))->assertSee('20% OFF');
+        $product->update(['sale_price' => '99.99']);
+        $this->assertSame('0.01% OFF', $product->fresh()->discount_label);
+        $product->update(['price' => '10000.00', 'sale_price' => '9999.99']);
+        $this->assertSame('Less than 0.01% OFF', $product->fresh()->discount_label);
+    }
 }

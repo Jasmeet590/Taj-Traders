@@ -4,7 +4,7 @@
 @section('content')
 <div class="row g-4">
   <aside class="col-lg-3">
-    <div class="panel p-3">
+    <div class="panel p-3 shop-categories">
       <h2 class="h6 mb-2">Categories</h2>
       <div class="list-group list-group-flush">
         <a class="list-group-item list-group-item-action {{ ! $currentCategory ? 'active' : '' }}" href="{{ route('shop.index', array_filter(['search' => $search])) }}">All products</a>
@@ -15,7 +15,7 @@
     </div>
   </aside>
   <section class="col-lg-9">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="shop-heading d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
         <h1 class="h3 mb-0">{{ $currentCategory->name ?? 'All products' }}</h1>
         <small class="text-secondary">{{ $products->total() }} {{ \Illuminate\Support\Str::plural('product', $products->total()) }}@if ($search) for &ldquo;{{ $search }}&rdquo;@endif</small>

@@ -7,9 +7,9 @@
   <div class="container">
     <div class="home-hero-inner">
       <div class="home-hero-copy">
-        <p class="home-hero-eyebrow"><span></span> Your everyday store</p>
-        <h1>Good things for everyday living.</h1>
-        <p class="home-hero-description">Discover groceries, home essentials and more, all in one place.</p>
+        <p class="home-hero-eyebrow"><span></span> Welcome to Taj Traders</p>
+        <h1>Little things. Big everyday wins.</h1>
+        <p class="home-hero-description">Your favourite groceries and everyday essentials, all in one happy place.</p>
         <div class="home-hero-actions">
           <a href="{{ route('shop.index') }}" class="btn btn-gold btn-lg">Shop products <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
           <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery</span>
@@ -137,7 +137,7 @@
 
 <section class="home-products" aria-labelledby="featured-heading">
   <div class="home-products-heading">
-    <div><p class="home-section-eyebrow">A little something for every day</p><h2 id="featured-heading" class="h3 mb-0">Featured products</h2></div>
+    <div><p class="home-section-eyebrow">Picked for your basket</p><h2 id="featured-heading" class="h3 mb-0">Everyday favourites</h2></div>
     <a href="{{ route('shop.index') }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
   </div>
   @if ($featured->isEmpty())

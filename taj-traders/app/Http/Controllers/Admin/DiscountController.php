@@ -58,14 +58,14 @@ class DiscountController extends Controller
     public function store(Request $request)
     {
         $data = $this->validateSale($request, true);
-        $this->saveSale((int) $data['product_id'], $data);
+        $this->saveSale($data['product_ids'] ?? [$data['product_id']], $data);
 
         return redirect()->route('admin.discounts.index')->with('success', 'Discount saved.');
     }
 
     public function update(Request $request, Product $product)
     {
-        $this->saveSale($product->id, $this->validateSale($request));
+        $this->saveSale([$product->id], $this->validateSale($request));
 
         return redirect()->route('admin.discounts.index')->with('success', 'Discount updated.');
     }
@@ -80,7 +80,9 @@ class DiscountController extends Controller
     private function validateSale(Request $request, bool $chooseProduct = false): array
     {
         $rules = [
-            'sale_price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999'],
+            'discount_type' => ['nullable', 'in:price,percentage'],
+            'sale_price' => [$request->input('discount_type', 'price') === 'price' ? 'required' : 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999'],
+            'percentage' => [$request->input('discount_type') === 'percentage' ? 'required' : 'nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:100'],
             'sale_starts_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'sale_ends_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
         ];
@@ -88,24 +90,33 @@ class DiscountController extends Controller
             $rules['sale_ends_at'][] = 'after:sale_starts_at';
         }
         if ($chooseProduct) {
-            $rules['product_id'] = ['required', 'integer', 'exists:products,id'];
+            $rules['product_ids'] = ['required_without:product_id', 'array', 'min:1'];
+            $rules['product_ids.*'] = ['required', 'integer', 'distinct', 'exists:products,id'];
+            $rules['product_id'] = ['required_without:product_ids', 'integer', 'exists:products,id'];
         }
 
         return $request->validate($rules);
     }
 
-    private function saveSale(int $id, array $data): void
+    private function saveSale(array $ids, array $data): void
     {
-        DB::transaction(function () use ($id, $data) {
-            $product = Product::whereKey($id)->lockForUpdate()->firstOrFail();
-            if ((float) $data['sale_price'] >= (float) $product->price) {
-                throw ValidationException::withMessages(['sale_price' => 'The sale price must be less than the regular price.']);
+        DB::transaction(function () use ($ids, $data) {
+            $products = Product::whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+            foreach ($products as $product) {
+                $regularCents = (int) round((float) $product->price * 100);
+                $percentage = ($data['discount_type'] ?? 'price') === 'percentage';
+                $saleCents = $percentage
+                    ? intdiv($regularCents * (10000 - (int) round((float) $data['percentage'] * 100)) + 5000, 10000)
+                    : (int) round((float) $data['sale_price'] * 100);
+                if ($saleCents >= $regularCents) {
+                    throw ValidationException::withMessages([$percentage ? 'percentage' : 'sale_price' => "The discount must lower the price of {$product->name} by at least ₹0.01."]);
+                }
+                $product->update([
+                    'sale_price' => sprintf('%d.%02d', intdiv($saleCents, 100), $saleCents % 100),
+                    'sale_starts_at' => $data['sale_starts_at'] ?? null,
+                    'sale_ends_at' => $data['sale_ends_at'] ?? null,
+                ]);
             }
-            $product->update([
-                'sale_price' => $data['sale_price'],
-                'sale_starts_at' => $data['sale_starts_at'] ?? null,
-                'sale_ends_at' => $data['sale_ends_at'] ?? null,
-            ]);
         });
     }
 }

@@ -47,6 +47,33 @@ class DiscountsTest extends TestCase
         $this->post(route('admin.discounts.store'), ['product_id' => $product->id, 'sale_price' => '70', 'sale_starts_at' => '2027-01-02T10:00', 'sale_ends_at' => '2027-01-01T10:00'])->assertSessionHasErrors('sale_ends_at');
     }
 
+    public function test_percentage_discount_applies_to_multiple_products_and_can_be_edited(): void
+    {
+        $first = $this->product();
+        $second = Product::create(['name' => 'Coffee', 'slug' => 'coffee', 'price' => '45.55', 'stock' => 2, 'is_active' => true]);
+        $this->actingAs($this->admin(), 'admin');
+
+        $this->post(route('admin.discounts.store'), ['product_ids' => [$first->id, $second->id], 'discount_type' => 'percentage', 'percentage' => '12.50'])
+            ->assertRedirect(route('admin.discounts.index'));
+        $this->assertSame('87.50', $first->fresh()->sale_price);
+        $this->assertSame('39.86', $second->fresh()->sale_price);
+        $this->put(route('admin.discounts.update', $first), ['discount_type' => 'percentage', 'percentage' => '100'])->assertRedirect();
+        $this->assertSame('0.00', $first->fresh()->sale_price);
+    }
+
+    public function test_bulk_discount_validation_is_atomic(): void
+    {
+        $first = $this->product();
+        $second = Product::create(['name' => 'Coffee', 'slug' => 'coffee', 'price' => '50', 'stock' => 2, 'is_active' => true]);
+        $this->actingAs($this->admin(), 'admin');
+
+        $this->post(route('admin.discounts.store'), ['product_ids' => [$first->id, $second->id], 'discount_type' => 'price', 'sale_price' => '60'])->assertSessionHasErrors('sale_price');
+        $this->assertNull($first->fresh()->sale_price);
+        $this->assertNull($second->fresh()->sale_price);
+        $this->post(route('admin.discounts.store'), ['product_ids' => [$first->id], 'discount_type' => 'percentage', 'percentage' => '0'])->assertSessionHasErrors('percentage');
+        $this->post(route('admin.discounts.store'), ['discount_type' => 'percentage', 'percentage' => '10'])->assertSessionHasErrors('product_ids');
+    }
+
     public function test_scheduled_offers_start_and_expire_at_exact_times(): void
     {
         $this->travelTo(now()->setDate(2027, 1, 1)->setTime(9, 0));

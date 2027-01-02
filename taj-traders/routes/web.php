@@ -93,6 +93,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::put('/dashboard/minimum-order', [Admin\DashboardController::class, 'updateMinimumOrder'])->name('dashboard.minimum-order');
 
         Route::post('/products/ai-details', [Admin\ProductController::class, 'generateDetails'])
             ->middleware('throttle:8,1')->name('products.ai-details');

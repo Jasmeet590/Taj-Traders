@@ -15,6 +15,15 @@
   @endforeach
 </div>
 <p class="small text-secondary">Total sales counts every order that has not been cancelled.</p>
+<section class="panel p-3 p-md-4 mb-4" aria-labelledby="minimum-order-heading">
+  <h2 id="minimum-order-heading" class="h5">Minimum order amount</h2>
+  <p class="small text-secondary">Orders must reach this amount after discounts. Set to ₹0 to turn off the minimum.</p>
+  <form method="POST" action="{{ route('admin.dashboard.minimum-order') }}" class="d-flex flex-wrap align-items-end gap-2">
+    @csrf @method('PUT')
+    <div><label for="minimum_order_amount" class="form-label">Minimum subtotal (₹)</label><input id="minimum_order_amount" name="minimum_order_amount" type="number" min="0" max="99999999.99" step="0.01" class="form-control @error('minimum_order_amount') is-invalid @enderror" value="{{ old('minimum_order_amount', $storeSetting->minimum_order_amount) }}" required>@error('minimum_order_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <button class="btn btn-taj" type="submit">Save minimum</button>
+  </form>
+</section>
 <div class="row g-4">
   <div class="col-xl-8"><div class="panel">
     <div class="d-flex justify-content-between p-3 border-bottom"><h2 class="h5 mb-0">Recent orders</h2><a href="{{ route('admin.orders.index') }}">View all</a></div>

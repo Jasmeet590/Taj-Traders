@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\StoreSetting;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -23,6 +25,15 @@ class DashboardController extends Controller
             ],
             'recent' => Order::latest()->take(8)->get(),
             'lowStock' => Product::where('stock', '<=', 5)->orderBy('stock')->take(5)->get(),
+            'storeSetting' => StoreSetting::findOrFail(1),
         ]);
+    }
+
+    public function updateMinimumOrder(Request $request)
+    {
+        $data = $request->validate(['minimum_order_amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99']]);
+        StoreSetting::findOrFail(1)->update($data);
+
+        return redirect()->route('admin.dashboard')->with('success', 'Minimum order amount updated.');
     }
 }

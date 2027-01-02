@@ -47,7 +47,12 @@
           <div class="shopping-summary-row"><span>Delivery</span><span class="shopping-free">Free</span></div>
           <div class="shopping-summary-total"><span>Total</span><strong>@rupee($subtotal)</strong></div>
           <p class="shopping-payment-note"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery</p>
-          <a href="{{ route('checkout.show') }}" class="btn btn-gold shopping-primary">Proceed to checkout <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          @if ($remaining > 0)
+            <p class="alert alert-warning small">Minimum order: @rupee($minimumOrder). Add @rupee($remaining) more to continue.</p>
+            <button type="button" class="btn btn-gold shopping-primary" disabled>Proceed to checkout</button>
+          @else
+            <a href="{{ route('checkout.show') }}" class="btn btn-gold shopping-primary">Proceed to checkout <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          @endif
           <a href="{{ route('shop.index') }}" class="shopping-back-link">Continue shopping</a>
         </aside>
       </div>

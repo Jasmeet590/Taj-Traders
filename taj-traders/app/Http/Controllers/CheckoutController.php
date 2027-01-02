@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SitewideDiscount;
+use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,11 @@ class CheckoutController extends Controller
 
         if ($cart->items->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+        }
+
+        $minimum = StoreSetting::findOrFail(1)->minimum_order_amount;
+        if ((int) round($cart->subtotal() * 100) < (int) round((float) $minimum * 100)) {
+            return redirect()->route('cart.index')->with('error', 'The minimum order subtotal is ₹'.number_format((float) $minimum, 2).'.');
         }
 
         $request->session()->put('checkout_prices', $cart->items->mapWithKeys(fn ($item) => [
@@ -67,8 +73,9 @@ class CheckoutController extends Controller
 
         try {
             $order = DB::transaction(function () use ($cart, $user, $data, $confirmedPrices) {
-                $subtotal = 0;
+                $subtotalCents = 0;
                 $lines = [];
+                $minimum = StoreSetting::whereKey(1)->lockForUpdate()->firstOrFail()->minimum_order_amount;
                 // Lock the offer while checking and recording all order prices.
                 $sitewide = SitewideDiscount::whereKey(1)->lockForUpdate()->first();
                 $pricingTime = now();
@@ -86,9 +93,14 @@ class CheckoutController extends Controller
                     if (! $confirmed || $confirmed['price'] !== $price || (int) $confirmed['quantity'] !== (int) $item->quantity) {
                         throw new \RuntimeException('A price or quantity has changed. Please review your cart before placing your order.');
                     }
-                    $subtotal += $price * $item->quantity;
+                    $subtotalCents += (int) round((float) $price * 100) * $item->quantity;
                     $lines[] = [$product, $item->quantity, $price];
                 }
+
+                if ($subtotalCents < (int) round((float) $minimum * 100)) {
+                    throw new \RuntimeException('The minimum order subtotal is ₹'.number_format((float) $minimum, 2).'. Please add more items.');
+                }
+                $subtotal = $subtotalCents / 100;
 
                 $address = $user->addresses()->create([
                     'name' => $data['customer_name'],

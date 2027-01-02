@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Support\GuestCart;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,10 @@ class CartController extends Controller
             $subtotal = $items->sum(fn ($item) => $item->line_total);
         }
 
-        return view('shop.cart', compact('items', 'subtotal'));
+        $minimumOrder = StoreSetting::findOrFail(1)->minimum_order_amount;
+        $remaining = max(0, (int) round((float) $minimumOrder * 100) - (int) round($subtotal * 100)) / 100;
+
+        return view('shop.cart', compact('items', 'subtotal', 'minimumOrder', 'remaining'));
     }
 
     public function add(Request $request, Product $product, GuestCart $guestCart)

@@ -16,7 +16,7 @@
           <div class="shopping-panel-heading"><h2>Items in your cart</h2><a href="{{ route('shop.index') }}">Continue shopping</a></div>
           @foreach ($items as $item)
             <article class="shopping-item">
-              <a class="shopping-item-image" href="{{ route('shop.show', $item->product) }}" aria-label="View {{ $item->product->name }}"><img src="{{ $item->product->image_url }}" alt="" loading="lazy"></a>
+              <a class="shopping-item-image" href="{{ route('shop.show', $item->product) }}" aria-label="View {{ $item->product->name }}"><img src="{{ $item->product->thumbnail_url }}" alt="" loading="lazy"></a>
               <div class="shopping-item-info">
                 <a class="shopping-item-name" href="{{ route('shop.show', $item->product) }}">{{ $item->product->name }}</a>
                 <p class="shopping-item-unit">@rupee($item->product->effective_price) each @if ($item->product->on_sale)<span class="visually-hidden">Regular price </span><del>@rupee($item->product->price)</del> <span class="sale-tag">Sale</span>@endif</p>
